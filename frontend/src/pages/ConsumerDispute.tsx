@@ -144,6 +144,15 @@ export default function ConsumerDispute() {
       return;
     }
 
+    // Amount validation: if provided, must be at least ₹50
+    if (amount !== "") {
+      const amt = parseFloat(amount);
+      if (isNaN(amt) || amt < 50) {
+        toast.error("Amount must be at least ₹50");
+        return;
+      }
+    }
+
     setIsSubmitting(true);
     try {
       const data = {
@@ -424,9 +433,14 @@ export default function ConsumerDispute() {
                       type="number"
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}
+                      min={50}
+                      step={"0.01"}
                       placeholder="e.g., 5000"
                       className="rounded-xl border-2 border-slate-200 focus:border-primary"
                     />
+                    {amount !== "" && parseFloat(amount) < 50 && (
+                      <p className="text-xs text-red-500 mt-1">Minimum amount is ₹50</p>
+                    )}
                   </div>
 
                   {/* Contact Method */}
@@ -485,7 +499,7 @@ export default function ConsumerDispute() {
                   {/* Submit Button */}
                   <Button
                     onClick={handleSubmit}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || (amount !== "" && parseFloat(amount) < 50)}
                     className="w-full py-6 rounded-xl text-base font-semibold"
                   >
                     {isSubmitting ? (
