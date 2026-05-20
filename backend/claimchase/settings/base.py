@@ -232,7 +232,7 @@ GMAIL_SCOPES = [
 ]
 
 # Google Login (SSO) — includes identity + Gmail send in one consent
-GOOGLE_LOGIN_REDIRECT_URI = config('GOOGLE_LOGIN_REDIRECT_URI', default='http://localhost:5173/auth/google/callback')
+GOOGLE_LOGIN_REDIRECT_URI = config('GOOGLE_LOGIN_REDIRECT_URI', default='http://localhost:8080/auth/google/callback')
 GOOGLE_LOGIN_SCOPES = [
     'openid',
     'https://www.googleapis.com/auth/userinfo.email',
