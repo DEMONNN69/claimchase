@@ -967,10 +967,9 @@ class AIConfig(models.Model):
         ('openai/o1-mini',                'OpenAI · o1 Mini'),
         # ── Anthropic / Claude ───────────────────────────────────────────────
         # OpenRouter requires dots in Anthropic version numbers (3.5, 3.7 not 3-5, 3-7)
-        ('anthropic/claude-3.5-haiku',    'Anthropic · Claude 3.5 Haiku'),
-        ('anthropic/claude-3.5-sonnet',   'Anthropic · Claude 3.5 Sonnet'),
-        ('anthropic/claude-3.7-sonnet',   'Anthropic · Claude 3.7 Sonnet'),
-        ('anthropic/claude-3-opus',       'Anthropic · Claude 3 Opus'),
+        ('anthropic/claude-haiku-latest',    'Anthropic · Claude Haiku Latest'),
+        ('anthropic/claude-sonnet-4.6',   'Anthropic · Claude 4.6 Sonnet'),
+        # ('anthropic/claude-opus-4.7-fast',   'Anthropic · Claude 4.7 Fast'),
         # ── Meta ────────────────────────────────────────────────────────────
         ('meta-llama/llama-3.1-8b-instruct',  'Meta · Llama 3.1 8B'),
         ('meta-llama/llama-3.1-70b-instruct', 'Meta · Llama 3.1 70B'),
