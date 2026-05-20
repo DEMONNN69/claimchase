@@ -523,6 +523,12 @@ class CaseViewSet(viewsets.ModelViewSet):
         try:
             from .ai_service import generate_draft_email as ai_generate_draft
             email_body = ai_generate_draft(case, document_summaries)
+
+            # Strip accidental markdown code fences some models add around HTML
+            import re as _re
+            email_body = _re.sub(r'^```[a-z]*\s*', '', email_body.strip(), flags=_re.IGNORECASE)
+            email_body = _re.sub(r'\s*```$', '', email_body.strip())
+
             return Response({
                 'success': True,
                 'email_body': email_body,
@@ -537,7 +543,7 @@ class CaseViewSet(viewsets.ModelViewSet):
         except Exception as exc:
             logger.error("generate_draft_email failed for case %s: %s", case.pk, exc)
             return Response(
-                {'success': False, 'message': 'AI draft generation failed. Please try again.'},
+                {'success': False, 'message': f'AI draft generation failed: {exc}'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
