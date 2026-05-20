@@ -93,7 +93,8 @@ export default function StartGreivance() {
   const isClaimAmountValid = claimAmountNumeric >= MIN_CLAIM_AMOUNT;
 
   const canProceedStep1 = incidentData.incident_date && incidentData.policy_number && incidentData.description && incidentData.insurance_type && isClaimAmountValid;
-  const canProceedStep2 = areDocumentsValid;
+  // Documents are optional now — allow proceeding from step 2 without uploaded files
+  const canProceedStep2 = true;
 
   const handleDocumentsChange = (documents: any[], isValid: boolean) => {
     setUploadedDocuments(documents);
@@ -179,7 +180,7 @@ export default function StartGreivance() {
           const uploadPromises = uploadedDocuments.map(doc => {
             const formData = new FormData();
             formData.append('file', doc.file);
-            formData.append('document_type', doc.isMandatory ? 'policy_document' : 'support_document');
+            formData.append('document_type', 'support_document');
             formData.append('description', `${doc.requirementLabel} - ${doc.file.name}`);
             return caseAPI.uploadDocument(caseId, formData);
           });
@@ -414,7 +415,7 @@ export default function StartGreivance() {
               <div className="animate-fade-in">
                 <h1 className="text-2xl lg:text-3xl font-bold mb-2">Upload Required Documents</h1>
                 <p className="text-muted-foreground mb-8">
-                  Please upload all mandatory documents for your {incidentData.insurance_type} insurance claim.
+                  Please upload any documents for your {incidentData.insurance_type} insurance claim.
                 </p>
 
                 <DocumentUploadSection 
@@ -480,9 +481,6 @@ export default function StartGreivance() {
                               <p className="font-medium">{doc.file.name}</p>
                               <p className="text-xs text-muted-foreground">{doc.requirementLabel}</p>
                             </div>
-                            {doc.isMandatory && (
-                              <span className="text-xs bg-destructive/10 text-destructive px-2 py-0.5 rounded">Mandatory</span>
-                            )}
                           </div>
                         ))}
                         <p className="text-xs text-muted-foreground pt-2">{uploadedDocuments.length} document(s) uploaded</p>
