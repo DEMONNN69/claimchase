@@ -100,6 +100,7 @@ class DocumentBriefSerializer(serializers.ModelSerializer):
             'file_type',
             'is_verified',
             'uploaded_by_email',
+            'ai_summary',
             'created_at',
         )
         read_only_fields = fields

@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from django.contrib import messages
 from unfold.admin import ModelAdmin
 from unfold.decorators import action, display
-from .models import InsuranceCompany, Case, CaseTimeline, EmailTracking, Consent, Document, Notification, OmbudsmanGuideProgress
+from .models import InsuranceCompany, Case, CaseTimeline, EmailTracking, Consent, Document, Notification, OmbudsmanGuideProgress, AIConfig
 
 
 @admin.register(InsuranceCompany)
@@ -441,22 +441,27 @@ class DocumentAdmin(ModelAdmin):
         'document_type_display',
         'uploaded_by_email',
         'display_verified',
+        'ai_summary_short',
         'file_size_display',
         'created_at',
     )
     list_filter = ('document_type', 'is_verified', 'created_at')
     list_filter_submit = True
     search_fields = ('file_name', 'case__case_number', 'uploaded_by__email')
-    readonly_fields = ('created_at', 'updated_at', 'verified_at', 'file_url')
+    readonly_fields = ('created_at', 'updated_at', 'verified_at', 'file_url', 'ai_summary')
     actions = ['verify_documents', 'unverify_documents']
-    
+
     # Enable horizontal tabs
     warn_unsaved_form = True
     compressed_fields = True
-    
+
     fieldsets = (
         ('📄 Document', {
             'fields': ('case', 'file', 'file_name', 'document_type', 'description'),
+            'classes': ['tab'],
+        }),
+        ('🤖 AI Summary', {
+            'fields': ('ai_summary',),
             'classes': ['tab'],
         }),
         ('📊 File Info', {
@@ -495,6 +500,12 @@ class DocumentAdmin(ModelAdmin):
         return 'N/A'
     uploaded_by_email.short_description = 'Uploaded By'
     
+    def ai_summary_short(self, obj):
+        if obj.ai_summary:
+            return obj.ai_summary[:80] + '…' if len(obj.ai_summary) > 80 else obj.ai_summary
+        return '—'
+    ai_summary_short.short_description = 'AI Summary'
+
     @display(description='Verified', boolean=True)
     def display_verified(self, obj):
         return obj.is_verified
@@ -591,4 +602,49 @@ class OmbudsmanGuideProgressAdmin(ModelAdmin):
     @display(description='Status', boolean=True)
     def display_completed(self, obj):
         return obj.is_completed
+
+
+@admin.register(AIConfig)
+class AIConfigAdmin(ModelAdmin):
+    """
+    Singleton admin for AI model configuration.
+    Lets admins pick which OpenRouter model is used for
+    document summarisation and draft email generation.
+    """
+
+    fieldsets = (
+        ('🤖 Document Summarisation', {
+            'fields': ('summary_model',),
+            'description': (
+                'Model called automatically in the background every time a document is uploaded. '
+                'Prefer a fast, cheap model here.'
+            ),
+        }),
+        ('✉️ Draft Email Generation', {
+            'fields': ('draft_model',),
+            'description': (
+                'Model called when a user clicks "Generate with AI" in the Drafter. '
+                'A smarter model produces better letters but costs more.'
+            ),
+        }),
+        ('⏰ Last Updated', {
+            'fields': ('updated_at',),
+        }),
+    )
+    readonly_fields = ('updated_at',)
+
+    def has_add_permission(self, request):
+        return not AIConfig.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        """Redirect the list view directly to the single config object."""
+        obj, _ = AIConfig.objects.get_or_create(pk=1)
+        from django.http import HttpResponseRedirect
+        from django.urls import reverse
+        return HttpResponseRedirect(
+            reverse('admin:grievance_core_aiconfig_change', args=[obj.pk])
+        )
 

@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Copy, Check, Building2, FileText, Send } from "lucide-react";
+import { ArrowLeft, Copy, Check, Building2, FileText, Send, Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCreateCase, useInsuranceCompanies } from "@/hooks/useApi";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -56,6 +56,22 @@ Please acknowledge receipt of this grievance within 24 hours.
 Regards,
 [Your Name]`;
 
+const looksLikeHtml = (value: string) => /<[^>]+>/.test(value);
+
+const plainTextToHtml = (text: string) =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+
+const htmlToPlainText = (html: string) => {
+  if (typeof document === "undefined") return html;
+  const temp = document.createElement("div");
+  temp.innerHTML = html;
+  return temp.textContent || temp.innerText || "";
+};
+
 export default function Drafter() {
   const { t } = useTranslation('drafter');
   const navigate = useNavigate();
@@ -66,6 +82,42 @@ export default function Drafter() {
   const [companySearchOpen, setCompanySearchOpen] = useState(false);
   const [isCreatingCase, setIsCreatingCase] = useState(false);
   const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [isGeneratingDraft, setIsGeneratingDraft] = useState(false);
+  const bodyEditorRef = React.useRef<HTMLDivElement>(null);
+
+  const handleBodyPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const clipboardData = (e.clipboardData || (window as any).clipboardData) as DataTransfer;
+    const html = clipboardData.getData('text/html');
+    const text = clipboardData.getData('text/plain');
+    const toInsert = html && html.trim() ? html : plainTextToHtml(text || '');
+
+    // Try to insert HTML at caret
+    try {
+      if ((document as any).queryCommandSupported && (document as any).queryCommandSupported('insertHTML')) {
+        document.execCommand('insertHTML', false, toInsert);
+      } else {
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount) {
+          bodyEditorRef.current && (bodyEditorRef.current.innerHTML += toInsert);
+        } else {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          const frag = range.createContextualFragment(toInsert);
+          range.insertNode(frag);
+          range.collapse(false);
+        }
+      }
+    } catch (err) {
+      // Fallback: append as text-converted HTML
+      bodyEditorRef.current && (bodyEditorRef.current.innerHTML += toInsert);
+    }
+
+    // Update formData after paste
+    setTimeout(() => {
+      handleInputChange('description', bodyEditorRef.current?.innerHTML || '');
+    }, 0);
+  };
   
   const caseId = id ? parseInt(id) : null;
   
@@ -82,7 +134,7 @@ export default function Drafter() {
     policy_number: "",
     insurance_type: "health",
     subject: emailSubject,
-    description: emailBody,
+    description: plainTextToHtml(emailBody),
     date_of_incident: new Date().toISOString().split("T")[0],
   });
   
@@ -90,16 +142,31 @@ export default function Drafter() {
   React.useEffect(() => {
     if (caseData?.data) {
       const case_info = caseData.data;
+      const normalizedCompanyId =
+        typeof case_info.insurance_company === "number"
+          ? case_info.insurance_company
+          : case_info.insurance_company?.id ?? null;
+
       setFormData({
-        insurance_company: case_info.insurance_company || null,
+        insurance_company: normalizedCompanyId,
         policy_number: case_info.policy_number || "",
         insurance_type: case_info.insurance_type || "health",
         subject: case_info.subject || emailSubject,
-        description: case_info.description || emailBody,
+        description: case_info.description
+          ? looksLikeHtml(case_info.description)
+            ? case_info.description
+            : plainTextToHtml(case_info.description)
+          : plainTextToHtml(emailBody),
         date_of_incident: case_info.date_of_incident || new Date().toISOString().split("T")[0],
       });
     }
   }, [caseData]);
+
+  React.useEffect(() => {
+    if (bodyEditorRef.current && bodyEditorRef.current.innerHTML !== formData.description) {
+      bodyEditorRef.current.innerHTML = formData.description;
+    }
+  }, [formData.description]);
 
   // Fetch insurance companies
   const { data: companies = [], isLoading: loadingCompanies } = useInsuranceCompanies();
@@ -177,6 +244,36 @@ export default function Drafter() {
     } finally {
       setIsCreatingCase(false);
       setIsSendingEmail(false);
+    }
+  };
+
+  const handleGenerateDraft = async () => {
+    if (!caseId) {
+      toast.error("Save the case first to generate an AI draft");
+      return;
+    }
+    setIsGeneratingDraft(true);
+    try {
+      const result = await caseAPI.generateDraftEmail(caseId);
+      if (result.data.success && result.data.email_body) {
+        // AI returns HTML directly — use as-is, no plain-text conversion
+        const html = result.data.email_body;
+        handleInputChange("description", html);
+        if (bodyEditorRef.current) {
+          bodyEditorRef.current.innerHTML = html;
+        }
+        toast.success(
+          result.data.documents_used > 0
+            ? `Draft generated using ${result.data.documents_used} document(s)`
+            : "Draft generated"
+        );
+      } else {
+        toast.error("Failed to generate draft");
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "AI draft generation failed");
+    } finally {
+      setIsGeneratingDraft(false);
     }
   };
 
@@ -325,10 +422,28 @@ export default function Drafter() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                {t('email_draft.title')}
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  {t('email_draft.title')}
+                </CardTitle>
+                {caseId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleGenerateDraft}
+                    disabled={isGeneratingDraft}
+                    className="gap-2 text-xs"
+                  >
+                    {isGeneratingDraft ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    )}
+                    {isGeneratingDraft ? "Generating…" : "Generate with AI"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Subject */}
@@ -359,17 +474,27 @@ export default function Drafter() {
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    onClick={() => copyToClipboard(formData.description, "body")}
+                    onClick={() =>
+                      copyToClipboard(
+                        bodyEditorRef.current?.innerText || htmlToPlainText(formData.description),
+                        "body"
+                      )
+                    }
                     className="h-8 gap-1 text-xs"
                   >
                     {copiedBody ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                     Copy
                   </Button>
                 </div>
-                <Textarea
-                  value={formData.description}
-                  onChange={(e) => handleInputChange("description", e.target.value)}
-                  className="min-h-[200px] lg:min-h-[400px] font-mono text-sm"
+                <div
+                  ref={bodyEditorRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  onInput={(e) =>
+                    handleInputChange("description", (e.currentTarget as HTMLDivElement).innerHTML)
+                  }
+                  onPaste={handleBodyPaste}
+                  className="min-h-[200px] lg:min-h-[400px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </CardContent>

@@ -33,7 +33,7 @@ export function DesktopSidebar() {
   ];
 
   return (
-    <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card min-h-screen">
+    <aside className="hidden md:flex flex-col w-64 border-r border-border bg-card h-screen overflow-auto">
       {/* Logo */}
       <div className="p-6 border-b border-border">
         <div className="flex items-center justify-between gap-3">
@@ -65,19 +65,7 @@ export function DesktopSidebar() {
               </NavLink>
             </li>
           ))}
-
-          {/* Sign out button placed directly under Settings */}
-          <li>
-            <button
-              onClick={() => setShowLogoutDialog(true)}
-              className={cn(
-                "flex items-center gap-3 px-4 py-3 rounded-xl transition-colors font-medium text-red-600 hover:bg-red-50 w-full text-left"
-              )}
-            >
-              <LogOut className="h-5 w-5" aria-hidden="true" />
-              <span>{t('navigation.logout', { defaultValue: 'Sign out' })}</span>
-            </button>
-          </li>
+          
         </ul>
       </nav>
 
@@ -110,7 +98,18 @@ export function DesktopSidebar() {
       </AlertDialog>
 
       {/* Footer */}
-      <div className="p-4 border-t border-border space-y-3">
+      <div className="p-4 border-t border-border space-y-3 mt-auto">
+        <div>
+          <button
+            onClick={() => setShowLogoutDialog(true)}
+            className={cn(
+              "w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-colors font-medium text-red-600 hover:bg-red-50"
+            )}
+          >
+            <LogOut className="h-5 w-5" aria-hidden="true" />
+            <span>{t('navigation.logout', { defaultValue: 'Sign out' })}</span>
+          </button>
+        </div>
         <div className="flex items-center justify-center">
           <LanguageSwitcher variant="compact" />
         </div>
