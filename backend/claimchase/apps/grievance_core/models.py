@@ -770,7 +770,13 @@ class Document(models.Model):
         blank=True,
         help_text="Description of document content"
     )
-    
+
+    ai_summary = models.TextField(
+        blank=True,
+        default='',
+        help_text="AI-generated summary of the document content"
+    )
+
     # Metadata
     is_verified = models.BooleanField(
         default=False,

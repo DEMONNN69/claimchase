@@ -12,6 +12,7 @@ from django.http import HttpResponse, Http404
 from django.utils import timezone
 import logging
 import requests
+import threading
 
 from .models import InsuranceCompany, Case, CaseTimeline, EmailTracking, Document
 from .serializers import (
@@ -256,6 +257,10 @@ class CaseViewSet(viewsets.ModelViewSet):
                 }, status=status.HTTP_400_BAD_REQUEST)
             
             try:
+                # Extract text before Cloudinary consumes the file stream
+                from .ai_service import extract_text_from_file
+                text_content = extract_text_from_file(file)
+
                 # Create document record
                 document = Document.objects.create(
                     case=case,
@@ -267,7 +272,7 @@ class CaseViewSet(viewsets.ModelViewSet):
                     file_type=file.content_type,
                     description=description,
                 )
-                
+
                 # Add timeline event
                 CaseTimeline.objects.create(
                     case=case,
@@ -275,13 +280,29 @@ class CaseViewSet(viewsets.ModelViewSet):
                     description=f'Document uploaded: {file.name}',
                     created_by=request.user
                 )
-                
+
+                # Generate AI summary in a background thread (non-blocking)
+                def _generate_summary(doc_id, fname, dtype, desc, text):
+                    try:
+                        from .ai_service import generate_document_summary
+                        summary = generate_document_summary(fname, dtype, desc, text)
+                        if summary:
+                            Document.objects.filter(pk=doc_id).update(ai_summary=summary)
+                    except Exception as exc:
+                        logger.warning("Background AI summary failed for doc %s: %s", doc_id, exc)
+
+                threading.Thread(
+                    target=_generate_summary,
+                    args=(document.pk, file.name, document_type, description, text_content),
+                    daemon=True,
+                ).start()
+
                 return Response({
                     'success': True,
                     'message': 'Document uploaded successfully',
                     'document': DocumentBriefSerializer(document).data,
                 }, status=status.HTTP_201_CREATED)
-                
+
             except Exception as e:
                 logger.error(f"Error uploading document: {e}")
                 return Response({
@@ -484,11 +505,47 @@ class CaseViewSet(viewsets.ModelViewSet):
                 'message': message,
             }, status=status.HTTP_400_BAD_REQUEST)
     
+    @action(detail=True, methods=['post'], url_path='generate_draft_email')
+    def generate_draft_email(self, request, pk=None):
+        """
+        Generate an AI-powered draft grievance email using case details and document summaries.
+
+        Endpoint: POST /api/cases/{id}/generate_draft_email/
+        Returns: { "success": true, "email_body": "..." }
+        """
+        case = self.get_object()
+
+        # Collect AI summaries from all documents attached to this case
+        document_summaries = list(
+            case.documents.exclude(ai_summary='').values_list('ai_summary', flat=True)
+        )
+
+        try:
+            from .ai_service import generate_draft_email as ai_generate_draft
+            email_body = ai_generate_draft(case, document_summaries)
+            return Response({
+                'success': True,
+                'email_body': email_body,
+                'documents_used': len(document_summaries),
+            })
+        except ValueError as exc:
+            # API key not configured
+            return Response(
+                {'success': False, 'message': str(exc)},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        except Exception as exc:
+            logger.error("generate_draft_email failed for case %s: %s", case.pk, exc)
+            return Response(
+                {'success': False, 'message': 'AI draft generation failed. Please try again.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
     @action(detail=True, methods=['post'])
     def send_email(self, request, pk=None):
         """
         Send grievance email via Gmail.
-        
+
         Endpoint: POST /api/cases/{id}/send_email/
         
         Request body:

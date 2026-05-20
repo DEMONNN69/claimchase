@@ -269,6 +269,10 @@ cloudinary.config(
 # Set Cloudinary as default file storage
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
+# OpenRouter AI configuration
+OPENROUTER_API_KEY = config('OPENROUTER_API_KEY', default='')
+OPENROUTER_MODEL = config('OPENROUTER_MODEL', default='google/gemini-2.0-flash-001')
+
 # Unfold Admin configuration
 UNFOLD = {
     # Branding
