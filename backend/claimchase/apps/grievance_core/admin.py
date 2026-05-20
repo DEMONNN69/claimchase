@@ -441,22 +441,27 @@ class DocumentAdmin(ModelAdmin):
         'document_type_display',
         'uploaded_by_email',
         'display_verified',
+        'ai_summary_short',
         'file_size_display',
         'created_at',
     )
     list_filter = ('document_type', 'is_verified', 'created_at')
     list_filter_submit = True
     search_fields = ('file_name', 'case__case_number', 'uploaded_by__email')
-    readonly_fields = ('created_at', 'updated_at', 'verified_at', 'file_url')
+    readonly_fields = ('created_at', 'updated_at', 'verified_at', 'file_url', 'ai_summary')
     actions = ['verify_documents', 'unverify_documents']
-    
+
     # Enable horizontal tabs
     warn_unsaved_form = True
     compressed_fields = True
-    
+
     fieldsets = (
         ('📄 Document', {
             'fields': ('case', 'file', 'file_name', 'document_type', 'description'),
+            'classes': ['tab'],
+        }),
+        ('🤖 AI Summary', {
+            'fields': ('ai_summary',),
             'classes': ['tab'],
         }),
         ('📊 File Info', {
@@ -495,6 +500,12 @@ class DocumentAdmin(ModelAdmin):
         return 'N/A'
     uploaded_by_email.short_description = 'Uploaded By'
     
+    def ai_summary_short(self, obj):
+        if obj.ai_summary:
+            return obj.ai_summary[:80] + '…' if len(obj.ai_summary) > 80 else obj.ai_summary
+        return '—'
+    ai_summary_short.short_description = 'AI Summary'
+
     @display(description='Verified', boolean=True)
     def display_verified(self, obj):
         return obj.is_verified

@@ -156,4 +156,12 @@ export const caseAPI = {
       completed_steps: completedSteps,
       is_completed: isCompleted,
     }),
+
+  /**
+   * Generate an AI draft grievance email using case details and document summaries
+   */
+  generateDraftEmail: (caseId: number) =>
+    apiClient.post<{ success: boolean; email_body: string; documents_used: number }>(
+      `/cases/${caseId}/generate_draft_email/`
+    ),
 };

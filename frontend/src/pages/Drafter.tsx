@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Copy, Check, Building2, FileText, Send } from "lucide-react";
+import { ArrowLeft, Copy, Check, Building2, FileText, Send, Sparkles, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCreateCase, useInsuranceCompanies } from "@/hooks/useApi";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -82,6 +82,7 @@ export default function Drafter() {
   const [companySearchOpen, setCompanySearchOpen] = useState(false);
   const [isCreatingCase, setIsCreatingCase] = useState(false);
   const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [isGeneratingDraft, setIsGeneratingDraft] = useState(false);
   const bodyEditorRef = React.useRef<HTMLDivElement>(null);
 
   const handleBodyPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
@@ -246,6 +247,35 @@ export default function Drafter() {
     }
   };
 
+  const handleGenerateDraft = async () => {
+    if (!caseId) {
+      toast.error("Save the case first to generate an AI draft");
+      return;
+    }
+    setIsGeneratingDraft(true);
+    try {
+      const result = await caseAPI.generateDraftEmail(caseId);
+      if (result.data.success && result.data.email_body) {
+        const html = plainTextToHtml(result.data.email_body);
+        handleInputChange("description", html);
+        if (bodyEditorRef.current) {
+          bodyEditorRef.current.innerHTML = html;
+        }
+        toast.success(
+          result.data.documents_used > 0
+            ? `Draft generated using ${result.data.documents_used} document(s)`
+            : "Draft generated"
+        );
+      } else {
+        toast.error("Failed to generate draft");
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "AI draft generation failed");
+    } finally {
+      setIsGeneratingDraft(false);
+    }
+  };
+
   const getCategoryBadgeColor = (category: string) => {
     switch (category) {
       case 'life': return 'bg-green-500/10 text-green-600 border-green-200';
@@ -391,10 +421,28 @@ export default function Drafter() {
         <div className="lg:col-span-2">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                {t('email_draft.title')}
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-primary" />
+                  {t('email_draft.title')}
+                </CardTitle>
+                {caseId && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleGenerateDraft}
+                    disabled={isGeneratingDraft}
+                    className="gap-2 text-xs"
+                  >
+                    {isGeneratingDraft ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                    )}
+                    {isGeneratingDraft ? "Generating…" : "Generate with AI"}
+                  </Button>
+                )}
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Subject */}
