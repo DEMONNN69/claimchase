@@ -13,14 +13,13 @@ OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "google/gemini-2.0-flash-001"
 
 
-def _call_openrouter(messages: list, max_tokens: int = 500) -> str:
+def _call_openrouter(messages: list, max_tokens: int = 500, model: str = "") -> str:
     api_key = getattr(settings, 'OPENROUTER_API_KEY', '')
     if not api_key:
         raise ValueError("OPENROUTER_API_KEY not configured")
-
-    model = getattr(settings, 'OPENROUTER_MODEL', DEFAULT_MODEL)
+    resolved_model = model or getattr(settings, 'OPENROUTER_SUMMARY_MODEL', DEFAULT_MODEL)
     payload = json.dumps({
-        "model": model,
+        "model": resolved_model,
         "messages": messages,
         "max_tokens": max_tokens,
     })
@@ -126,7 +125,9 @@ def generate_document_summary(
             "role": "user",
             "content": instruction + "\n\n" + "\n".join(parts),
         }]
-        return _call_openrouter(messages, max_tokens=200)
+        from .models import AIConfig
+        summary_model = AIConfig.get_config().summary_model
+        return _call_openrouter(messages, max_tokens=200, model=summary_model)
     except Exception as e:
         logger.warning("Document summary generation failed: %s", e)
         return ""
@@ -134,48 +135,163 @@ def generate_document_summary(
 
 def generate_draft_email(case, document_summaries: list) -> str:
     """
-    Generate a personalized grievance email body using case details and document summaries.
+    Generate a structured HTML grievance email body using case details and document summaries.
+    Output is HTML with tables, numbered facts, and a prayer section — styled after
+    standard Indian insurance grievance letters.
     """
     insurance_name = (
         case.insurance_company.name
         if case.insurance_company
         else case.insurance_company_name
     )
-
-    parts = [
-        f"Insurance Company: {insurance_name}",
-        f"Insurance Type: {case.get_insurance_type_display()}",
-        f"Policy Number: {case.policy_number}",
-        f"Date of Incident: {case.date_of_incident}",
-        f"Grievance Description: {case.description}",
-    ]
-
+    insurance_type = case.get_insurance_type_display()
+    doc_context = ""
     non_empty_summaries = [s for s in document_summaries if s]
     if non_empty_summaries:
-        parts.append("\nSupporting Documents:")
-        for i, summary in enumerate(non_empty_summaries, 1):
-            parts.append(f"  {i}. {summary}")
+        doc_context = "\n\nSupporting Documents Uploaded:\n" + "\n".join(
+            f"  {i}. {s}" for i, s in enumerate(non_empty_summaries, 1)
+        )
+
+    system_prompt = (
+        "You are an expert Indian insurance grievance letter writer. "
+        "You write formal, structured grievance letters that are persuasive, "
+        "cite IRDAI regulations precisely, and follow the standard format used "
+        "in successful Indian insurance grievance appeals."
+    )
+
+    user_prompt = f"""Write a complete formal insurance grievance email body for the case below.
+Output ONLY valid email-safe HTML with inline styles. No markdown, no code fences, no text outside the HTML.
+
+CASE DETAILS:
+- Insurance Company: {insurance_name}
+- Insurance Type: {insurance_type}
+- Policy Number: {case.policy_number}
+- Date of Incident: {case.date_of_incident}
+- Grievance: {case.description}{doc_context}
+
+HTML TEMPLATE TO FOLLOW (reproduce this structure, filling in real content):
+
+<div style="font-family:Arial,sans-serif;font-size:14px;color:#1a1a1a;line-height:1.7;max-width:700px;">
+
+  <p style="margin:0 0 16px 0;">Dear Grievance Officer,</p>
+
+  <p style="margin:0 0 16px 0;">
+    [Opening paragraph: who is writing, policy number, insurance type, and a clear one-sentence statement of the grievance.]
+  </p>
+
+  <!-- SECTION: Policy Details -->
+  <p style="margin:0 0 8px 0;font-weight:bold;font-size:15px;border-bottom:2px solid #2563eb;padding-bottom:4px;color:#1e3a5f;">
+    Policy Details
+  </p>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;">
+    <thead>
+      <tr style="background-color:#2563eb;color:#ffffff;">
+        <th style="padding:8px 12px;text-align:left;width:40%;">Detail</th>
+        <th style="padding:8px 12px;text-align:left;">Information</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background-color:#f0f4ff;">
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">Insurance Company</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">[value]</td>
+      </tr>
+      <tr>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">Policy Number</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">[value]</td>
+      </tr>
+      <tr style="background-color:#f0f4ff;">
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">Policy Type</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">[value]</td>
+      </tr>
+      <tr>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">Policy Period</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">[value]</td>
+      </tr>
+      <tr style="background-color:#f0f4ff;">
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">Claim / Incident Date</td>
+        <td style="padding:7px 12px;border-bottom:1px solid #dce6ff;">[value]</td>
+      </tr>
+      <tr>
+        <td style="padding:7px 12px;">Sum Insured / Claim Amount</td>
+        <td style="padding:7px 12px;">[value]</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION: Incident / Claim Details — adapt rows to insurance type -->
+  <!-- For health: Hospital, Admission Date, Discharge Date, Diagnosis, Treating Doctor -->
+  <!-- For motor: Vehicle Details, Accident Date & Location, Workshop, Repair Estimate -->
+  <!-- For life: Claimant Name, Insured Name, Date of Event, Claim Amount, Nominee -->
+  <!-- For travel: Travel Dates, Destination, Nature of Loss, Amount Claimed -->
+  <!-- For home/property: Property Address, Date of Loss, Nature of Damage, Surveyor Details -->
+  <p style="margin:0 0 8px 0;font-weight:bold;font-size:15px;border-bottom:2px solid #2563eb;padding-bottom:4px;color:#1e3a5f;">
+    Incident / Claim Details
+  </p>
+  <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px;">
+    <thead>
+      <tr style="background-color:#2563eb;color:#ffffff;">
+        <th style="padding:8px 12px;text-align:left;width:40%;">Detail</th>
+        <th style="padding:8px 12px;text-align:left;">Information</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Fill 4–6 rows relevant to the insurance type -->
+    </tbody>
+  </table>
+
+  <!-- SECTION: Facts of the Case -->
+  <p style="margin:0 0 8px 0;font-weight:bold;font-size:15px;border-bottom:2px solid #2563eb;padding-bottom:4px;color:#1e3a5f;">
+    Facts of the Case
+  </p>
+  <ol style="margin:0 0 20px 0;padding-left:20px;">
+    <li style="margin-bottom:8px;">[Fact 1]</li>
+    <li style="margin-bottom:8px;">[Fact 2]</li>
+    <!-- Continue as needed -->
+  </ol>
+
+  <!-- SECTION: Grounds for Appeal -->
+  <p style="margin:0 0 8px 0;font-weight:bold;font-size:15px;border-bottom:2px solid #2563eb;padding-bottom:4px;color:#1e3a5f;">
+    Grounds for Appeal
+  </p>
+  <p style="margin:0 0 12px 0;">
+    [Paragraph arguing why the rejection / delay is unjust, citing specific IRDAI regulations
+     relevant to this insurance type, e.g. moratorium clause, Regulation 9 of IRDAI
+     Protection of Policyholders' Interests Regulations 2017, 15-day resolution mandate,
+     IRDAI circular on PED disclosures, etc.]
+  </p>
+
+  <!-- SECTION: Prayer -->
+  <p style="margin:0 0 8px 0;font-weight:bold;font-size:15px;border-bottom:2px solid #2563eb;padding-bottom:4px;color:#1e3a5f;">
+    Prayer
+  </p>
+  <p style="margin:0 0 6px 0;">In light of the above, I respectfully request:</p>
+  <ul style="margin:0 0 20px 0;padding-left:20px;">
+    <li style="margin-bottom:6px;">[Demand 1 — e.g. Settle / revoke rejection of claim No. XXX]</li>
+    <li style="margin-bottom:6px;">[Demand 2 — e.g. Provide written justification within 7 days]</li>
+    <li style="margin-bottom:6px;">[Demand 3 — e.g. Process within 15 days as mandated by IRDAI]</li>
+  </ul>
+
+  <!-- Closing -->
+  <p style="margin:0 0 12px 0;">
+    Please be advised that if this matter is not resolved within <strong>15 days</strong>,
+    I will be constrained to escalate this complaint to the Insurance Ombudsman and IRDAI
+    Grievance Cell (IGMS portal) as per my rights under the IRDAI (Protection of Policyholders'
+    Interests) Regulations.
+  </p>
+
+  <p style="margin:0;">Yours faithfully,</p>
+  <p style="margin:4px 0 0 0;">[Your Name]</p>
+
+</div>
+
+Now generate the complete email replacing all [placeholders] with real, specific content from the case details provided.
+"""
 
     messages = [
-        {
-            "role": "system",
-            "content": (
-                "You are an expert insurance grievance letter writer in India. "
-                "You write formal, professional, and compelling grievance letters "
-                "that reference IRDAI (Insurance Regulatory and Development Authority of India) "
-                "regulations when relevant."
-            ),
-        },
-        {
-            "role": "user",
-            "content": (
-                "Write a formal grievance email body for the following insurance case. "
-                "Start with 'Dear Grievance Officer,' and end with 'Regards,\n[Your Name]'. "
-                "Be specific, cite relevant IRDAI guidelines (e.g., the 15-day resolution mandate), "
-                "and clearly state the grievance and the requested remedy.\n\n"
-                "Case Details:\n" + "\n".join(parts)
-            ),
-        },
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
     ]
 
-    return _call_openrouter(messages, max_tokens=1000)
+    from .models import AIConfig
+    draft_model = AIConfig.get_config().draft_model
+    return _call_openrouter(messages, max_tokens=2000, model=draft_model)

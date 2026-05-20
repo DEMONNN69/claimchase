@@ -256,7 +256,8 @@ export default function Drafter() {
     try {
       const result = await caseAPI.generateDraftEmail(caseId);
       if (result.data.success && result.data.email_body) {
-        const html = plainTextToHtml(result.data.email_body);
+        // AI returns HTML directly — use as-is, no plain-text conversion
+        const html = result.data.email_body;
         handleInputChange("description", html);
         if (bodyEditorRef.current) {
           bodyEditorRef.current.innerHTML = html;

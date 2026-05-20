@@ -9,7 +9,7 @@ from django.utils.safestring import mark_safe
 from django.contrib import messages
 from unfold.admin import ModelAdmin
 from unfold.decorators import action, display
-from .models import InsuranceCompany, Case, CaseTimeline, EmailTracking, Consent, Document, Notification, OmbudsmanGuideProgress
+from .models import InsuranceCompany, Case, CaseTimeline, EmailTracking, Consent, Document, Notification, OmbudsmanGuideProgress, AIConfig
 
 
 @admin.register(InsuranceCompany)
@@ -602,4 +602,49 @@ class OmbudsmanGuideProgressAdmin(ModelAdmin):
     @display(description='Status', boolean=True)
     def display_completed(self, obj):
         return obj.is_completed
+
+
+@admin.register(AIConfig)
+class AIConfigAdmin(ModelAdmin):
+    """
+    Singleton admin for AI model configuration.
+    Lets admins pick which OpenRouter model is used for
+    document summarisation and draft email generation.
+    """
+
+    fieldsets = (
+        ('🤖 Document Summarisation', {
+            'fields': ('summary_model',),
+            'description': (
+                'Model called automatically in the background every time a document is uploaded. '
+                'Prefer a fast, cheap model here.'
+            ),
+        }),
+        ('✉️ Draft Email Generation', {
+            'fields': ('draft_model',),
+            'description': (
+                'Model called when a user clicks "Generate with AI" in the Drafter. '
+                'A smarter model produces better letters but costs more.'
+            ),
+        }),
+        ('⏰ Last Updated', {
+            'fields': ('updated_at',),
+        }),
+    )
+    readonly_fields = ('updated_at',)
+
+    def has_add_permission(self, request):
+        return not AIConfig.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        """Redirect the list view directly to the single config object."""
+        obj, _ = AIConfig.objects.get_or_create(pk=1)
+        from django.http import HttpResponseRedirect
+        from django.urls import reverse
+        return HttpResponseRedirect(
+            reverse('admin:grievance_core_aiconfig_change', args=[obj.pk])
+        )
 

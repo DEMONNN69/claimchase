@@ -943,3 +943,70 @@ class OmbudsmanGuideProgress(models.Model):
             self.is_completed = True
             self.completed_at = timezone.now()
             self.save(update_fields=['is_completed', 'completed_at'])
+
+
+_DEFAULT_AI_MODEL = 'google/gemini-2.0-flash-001'
+
+
+class AIConfig(models.Model):
+    """
+    Singleton model for configuring AI models used across the platform.
+    Only one row (pk=1) ever exists. Editable from the admin panel.
+    """
+
+    MODEL_CHOICES = [
+        # ── Google ──────────────────────────────────────────────────────────
+        (_DEFAULT_AI_MODEL,               'Google · Gemini 2.0 Flash'),
+        ('google/gemini-2.0-flash-lite',  'Google · Gemini 2.0 Flash Lite'),
+        ('google/gemini-flash-1.5',       'Google · Gemini 1.5 Flash'),
+        ('google/gemini-pro-1.5',         'Google · Gemini 1.5 Pro'),
+        # ── OpenAI ──────────────────────────────────────────────────────────
+        ('openai/gpt-4o-mini',            'OpenAI · GPT-4o Mini'),
+        ('openai/gpt-4o',                 'OpenAI · GPT-4o'),
+        ('openai/gpt-4-turbo',            'OpenAI · GPT-4 Turbo'),
+        ('openai/o1-mini',                'OpenAI · o1 Mini'),
+        # ── Anthropic / Claude ───────────────────────────────────────────────
+        # OpenRouter requires dots in Anthropic version numbers (3.5, 3.7 not 3-5, 3-7)
+        ('anthropic/claude-3.5-haiku',    'Anthropic · Claude 3.5 Haiku'),
+        ('anthropic/claude-3.5-sonnet',   'Anthropic · Claude 3.5 Sonnet'),
+        ('anthropic/claude-3.7-sonnet',   'Anthropic · Claude 3.7 Sonnet'),
+        ('anthropic/claude-3-opus',       'Anthropic · Claude 3 Opus'),
+        # ── Meta ────────────────────────────────────────────────────────────
+        ('meta-llama/llama-3.1-8b-instruct',  'Meta · Llama 3.1 8B'),
+        ('meta-llama/llama-3.1-70b-instruct', 'Meta · Llama 3.1 70B'),
+        ('meta-llama/llama-3.3-70b-instruct', 'Meta · Llama 3.3 70B'),
+    ]
+
+    summary_model = models.CharField(
+        max_length=100,
+        choices=MODEL_CHOICES,
+        default=_DEFAULT_AI_MODEL,
+        help_text="Model used for document summarization (runs automatically on every upload)",
+    )
+    draft_model = models.CharField(
+        max_length=100,
+        choices=MODEL_CHOICES,
+        default=_DEFAULT_AI_MODEL,
+        help_text="Model used when user clicks 'Generate with AI' in the Drafter",
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'grievance_core_ai_config'
+        verbose_name = 'AI Configuration'
+        verbose_name_plural = 'AI Configuration'
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        pass  # Prevent deletion of the singleton
+
+    @classmethod
+    def get_config(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def __str__(self):
+        return "AI Configuration"
