@@ -4,12 +4,23 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useAuth } from '@/contexts/AuthContext';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function MobileSidebar() {
   const { t } = useTranslation('common');
   const { logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const navItems = [
     { to: "/dashboard", icon: Home, label: t('navigation.home') },
@@ -23,6 +34,7 @@ export default function MobileSidebar() {
     try {
       await logout();
     } finally {
+      setShowLogoutDialog(false);
       setOpen(false);
       navigate('/login');
     }
@@ -74,7 +86,7 @@ export default function MobileSidebar() {
 
                 <li>
                   <button
-                    onClick={handleLogout}
+                    onClick={() => setShowLogoutDialog(true)}
                     className="flex items-center gap-3 px-3 py-3 rounded-lg font-medium text-red-600 hover:bg-red-50 w-full text-left"
                   >
                     <LogOut className="h-5 w-5" />
@@ -86,6 +98,26 @@ export default function MobileSidebar() {
           </aside>
         </div>
       )}
+
+      <AlertDialog open={showLogoutDialog} onOpenChange={setShowLogoutDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to sign out?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              onClick={handleLogout}
+            >
+              Sign out
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
