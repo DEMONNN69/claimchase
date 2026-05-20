@@ -56,6 +56,22 @@ Please acknowledge receipt of this grievance within 24 hours.
 Regards,
 [Your Name]`;
 
+const looksLikeHtml = (value: string) => /<[^>]+>/.test(value);
+
+const plainTextToHtml = (text: string) =>
+  text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\n/g, "<br>");
+
+const htmlToPlainText = (html: string) => {
+  if (typeof document === "undefined") return html;
+  const temp = document.createElement("div");
+  temp.innerHTML = html;
+  return temp.textContent || temp.innerText || "";
+};
+
 export default function Drafter() {
   const { t } = useTranslation('drafter');
   const navigate = useNavigate();
@@ -66,6 +82,41 @@ export default function Drafter() {
   const [companySearchOpen, setCompanySearchOpen] = useState(false);
   const [isCreatingCase, setIsCreatingCase] = useState(false);
   const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const bodyEditorRef = React.useRef<HTMLDivElement>(null);
+
+  const handleBodyPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const clipboardData = (e.clipboardData || (window as any).clipboardData) as DataTransfer;
+    const html = clipboardData.getData('text/html');
+    const text = clipboardData.getData('text/plain');
+    const toInsert = html && html.trim() ? html : plainTextToHtml(text || '');
+
+    // Try to insert HTML at caret
+    try {
+      if ((document as any).queryCommandSupported && (document as any).queryCommandSupported('insertHTML')) {
+        document.execCommand('insertHTML', false, toInsert);
+      } else {
+        const sel = window.getSelection();
+        if (!sel || !sel.rangeCount) {
+          bodyEditorRef.current && (bodyEditorRef.current.innerHTML += toInsert);
+        } else {
+          const range = sel.getRangeAt(0);
+          range.deleteContents();
+          const frag = range.createContextualFragment(toInsert);
+          range.insertNode(frag);
+          range.collapse(false);
+        }
+      }
+    } catch (err) {
+      // Fallback: append as text-converted HTML
+      bodyEditorRef.current && (bodyEditorRef.current.innerHTML += toInsert);
+    }
+
+    // Update formData after paste
+    setTimeout(() => {
+      handleInputChange('description', bodyEditorRef.current?.innerHTML || '');
+    }, 0);
+  };
   
   const caseId = id ? parseInt(id) : null;
   
@@ -82,7 +133,7 @@ export default function Drafter() {
     policy_number: "",
     insurance_type: "health",
     subject: emailSubject,
-    description: emailBody,
+    description: plainTextToHtml(emailBody),
     date_of_incident: new Date().toISOString().split("T")[0],
   });
   
@@ -90,16 +141,31 @@ export default function Drafter() {
   React.useEffect(() => {
     if (caseData?.data) {
       const case_info = caseData.data;
+      const normalizedCompanyId =
+        typeof case_info.insurance_company === "number"
+          ? case_info.insurance_company
+          : case_info.insurance_company?.id ?? null;
+
       setFormData({
-        insurance_company: case_info.insurance_company || null,
+        insurance_company: normalizedCompanyId,
         policy_number: case_info.policy_number || "",
         insurance_type: case_info.insurance_type || "health",
         subject: case_info.subject || emailSubject,
-        description: case_info.description || emailBody,
+        description: case_info.description
+          ? looksLikeHtml(case_info.description)
+            ? case_info.description
+            : plainTextToHtml(case_info.description)
+          : plainTextToHtml(emailBody),
         date_of_incident: case_info.date_of_incident || new Date().toISOString().split("T")[0],
       });
     }
   }, [caseData]);
+
+  React.useEffect(() => {
+    if (bodyEditorRef.current && bodyEditorRef.current.innerHTML !== formData.description) {
+      bodyEditorRef.current.innerHTML = formData.description;
+    }
+  }, [formData.description]);
 
   // Fetch insurance companies
   const { data: companies = [], isLoading: loadingCompanies } = useInsuranceCompanies();
@@ -359,17 +425,27 @@ export default function Drafter() {
                   <Button 
                     variant="ghost" 
                     size="sm" 
-                    onClick={() => copyToClipboard(formData.description, "body")}
+                    onClick={() =>
+                      copyToClipboard(
+                        bodyEditorRef.current?.innerText || htmlToPlainText(formData.description),
+                        "body"
+                      )
+                    }
                     className="h-8 gap-1 text-xs"
                   >
                     {copiedBody ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                     Copy
                   </Button>
                 </div>
-                <Textarea
-                  value={formData.description}
-                  onChange={(e) => handleInputChange("description", e.target.value)}
-                  className="min-h-[200px] lg:min-h-[400px] font-mono text-sm"
+                <div
+                  ref={bodyEditorRef}
+                  contentEditable
+                  suppressContentEditableWarning
+                  onInput={(e) =>
+                    handleInputChange("description", (e.currentTarget as HTMLDivElement).innerHTML)
+                  }
+                  onPaste={handleBodyPaste}
+                  className="min-h-[200px] lg:min-h-[400px] rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </CardContent>
