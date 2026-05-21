@@ -300,7 +300,7 @@ class CaseViewSet(viewsets.ModelViewSet):
             'documents': serializer.data,
         })
     
-    @action(detail=True, methods=['get'], url_path='document-download', permission_classes=[])
+    @action(detail=True, methods=['get'], url_path='document-download', permission_classes=[IsAuthenticated])
     def download_document(self, request, pk=None):
         """
         Proxy endpoint - ONLY accessible from frontend proxy server.

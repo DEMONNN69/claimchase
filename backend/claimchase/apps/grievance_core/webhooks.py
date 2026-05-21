@@ -27,20 +27,76 @@ from .gmail_service import GmailWatchService, GmailSendService, GmailEncryption
 logger = logging.getLogger(__name__)
 
 
+def _verify_pubsub_token(request) -> bool:
+    """
+    Verify the Google Cloud Pub/Sub push JWT in the Authorization header.
+
+    Google signs each push request with a service-account JWT.  We verify:
+      1. The token is a valid Google-signed OIDC token.
+      2. The audience matches settings.PUBSUB_AUDIENCE (our webhook URL).
+      3. Optionally, the email claim matches settings.PUBSUB_SERVICE_ACCOUNT_EMAIL.
+
+    Returns True only when all checks pass.
+    Skips verification in DEBUG mode (local dev has no real Pub/Sub).
+    """
+    if settings.DEBUG:
+        return True
+
+    audience = getattr(settings, 'PUBSUB_AUDIENCE', '')
+    if not audience:
+        logger.error("PUBSUB_AUDIENCE not configured — rejecting webhook")
+        return False
+
+    auth_header = request.META.get('HTTP_AUTHORIZATION', '')
+    if not auth_header.startswith('Bearer '):
+        logger.warning("Pub/Sub webhook missing Authorization header")
+        return False
+
+    token = auth_header[len('Bearer '):]
+
+    try:
+        from google.oauth2 import id_token
+        from google.auth.transport import requests as google_requests
+
+        claim = id_token.verify_oauth2_token(
+            token,
+            google_requests.Request(),
+            audience=audience,
+        )
+
+        expected_sa = getattr(settings, 'PUBSUB_SERVICE_ACCOUNT_EMAIL', '')
+        if expected_sa and claim.get('email') != expected_sa:
+            logger.warning(
+                "Pub/Sub token email mismatch: got %s, expected %s",
+                claim.get('email'),
+                expected_sa,
+            )
+            return False
+
+        return True
+
+    except Exception as exc:
+        logger.warning("Pub/Sub token verification failed: %s", exc)
+        return False
+
+
 @csrf_exempt
 @require_POST
 def gmail_webhook(request):
     """
     Webhook endpoint for Gmail Pub/Sub push notifications.
-    
+
     Google Pub/Sub sends a POST request with a message containing:
     - The user's email address
     - The new history ID
-    
+
     We use this to fetch new emails and match them to cases.
-    
+
     Endpoint: POST /webhooks/gmail/
     """
+    if not _verify_pubsub_token(request):
+        return HttpResponse(status=403)
+
     try:
         # Parse the Pub/Sub message
         envelope = json.loads(request.body.decode('utf-8'))

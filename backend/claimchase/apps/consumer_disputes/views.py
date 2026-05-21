@@ -3,6 +3,7 @@ Views for Consumer Disputes API.
 """
 
 from rest_framework import viewsets, status, permissions
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
@@ -223,7 +224,7 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
         serializer = DisputeDocumentSerializer(documents, many=True, context={'request': request})
         return Response(serializer.data)
     
-    @action(detail=True, methods=['get'], url_path='documents/(?P<doc_id>[^/.]+)/download', permission_classes=[])
+    @action(detail=True, methods=['get'], url_path='documents/(?P<doc_id>[^/.]+)/download', permission_classes=[IsAuthenticated])
     def download_document(self, request, pk=None, doc_id=None):
         """
         Proxy endpoint - ONLY accessible from frontend proxy server.
@@ -257,7 +258,7 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
         token_data = DocumentAccessToken.validate(temp_token)
         
         if not token_data:
-            logger.error(f"Invalid or expired token: {temp_token[:20]}...")
+            logger.error("Invalid or expired access token")
             raise Http404("Invalid or expired access token")
         
         logger.info(f"Token validated: {token_data}")

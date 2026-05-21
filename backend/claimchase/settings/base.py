@@ -13,7 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 APPS_DIR = BASE_DIR / "claimchase" / "apps"
 
 # SECURITY
-SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-me-in-production')
+SECRET_KEY = config('SECRET_KEY')
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=lambda v: [s.strip() for s in v.split(',')])
 
@@ -79,6 +79,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'claimchase.wsgi.application'
+
+# Cache — Redis by default; override to LocMemCache in dev if no Redis available
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+        'LOCATION': config('REDIS_URL', default='redis://localhost:6379/1'),
+    }
+}
 
 # Database (override in dev.py/prod.py)
 DATABASES = {
@@ -174,6 +182,12 @@ CORS_ALLOW_METHODS = [
 
 # Frontend URL for document proxying (hides backend API URL)
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3001')
+
+# Google Cloud Pub/Sub webhook verification
+# Set to the full public URL of the webhook endpoint, e.g. https://yourdomain.com/webhooks/gmail/
+PUBSUB_AUDIENCE = config('PUBSUB_AUDIENCE', default='')
+# Optional: expected Pub/Sub push service account email for extra validation
+PUBSUB_SERVICE_ACCOUNT_EMAIL = config('PUBSUB_SERVICE_ACCOUNT_EMAIL', default='')
 
 # Allowed origins for document downloads (security)
 ALLOWED_DOCUMENT_ORIGINS = CORS_ALLOWED_ORIGINS + [FRONTEND_URL]
