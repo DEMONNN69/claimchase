@@ -44,6 +44,42 @@ export default function Landing() {
     { value: "4.8★", label: t('stats.user_rating') },
   ];
 
+  const leadership = [
+    {
+      name: "Mr. Hemant R. Sharma",
+      title: "Founder",
+      description:
+        "Over 39 years of service-industry experience, including more than 19 years in insurance dispute resolution. His work spans health insurance claims of cooperative society employees, bank-related insurance disputes, policy wording reviews, and banking grievances including cyber-fraud cases.",
+    },
+    {
+      name: "Mr. Sagar Itadkar",
+      title: "Leadership",
+      description:
+        "More than 14 years of experience in the service industry, including over two years with Claimchase Services Pvt. Ltd.",
+    },
+  ];
+
+  const domainExperts = [
+    "Insurance veterans",
+    "Legal experts",
+    "Cyber-security experts",
+    "Legal, medical, and insurance specialists",
+  ];
+
+  const servicePoints = [
+    "Drafting clear, well-structured complaints and representations for your dispute.",
+    "Connecting you with the appropriate grievance-redressal authority through our platform.",
+    "Pursuing resolution through mediation by presenting the reasons a dispute merits a fair outcome.",
+    "Supporting escalation to higher levels where an initial response is inadequate.",
+  ];
+
+  const reasons = [
+    "Consumers often struggle to identify the correct grievance department, draft an effective complaint, follow up consistently, or escalate when there is no response.",
+    "Formal legal action for a relatively small dispute can be costly and disproportionate.",
+    "Amicus is built to bridge that gap with structured communication, escalation touchpoints, and mediation support.",
+    "We act as a facilitator, not a guarantor of outcomes, and do not represent that any particular result is assured.",
+  ];
+
   return (
     <div className="min-h-screen w-full pb-20 sm:pb-0">
       {/* Header */}
@@ -162,10 +198,12 @@ export default function Landing() {
       <section className="w-full px-6 py-12 lg:py-16">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
+            <p className="text-sm font-semibold tracking-[0.24em] uppercase text-primary mb-3">Our Services</p>
             <h2 className="text-2xl lg:text-3xl font-bold mb-2">{t('services.title')}</h2>
-            <p className="text-muted-foreground">{t('services.subtitle')}</p>
+            <p className="text-muted-foreground max-w-3xl mx-auto">{t('services.subtitle')}</p>
           </div>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {services.map((service) => (
               <Card 
                 key={service.title} 
@@ -180,6 +218,32 @@ export default function Landing() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card className="border-2 bg-white">
+              <CardContent className="p-6">
+                <p className="text-sm font-semibold text-primary mb-3">How we help</p>
+                <div className="space-y-3">
+                  {servicePoints.map((point) => (
+                    <div key={point} className="flex gap-3">
+                      <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
+                      <p className="text-sm leading-6 text-muted-foreground">{point}</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 bg-gradient-to-br from-slate-50 to-white">
+              <CardContent className="p-6">
+                <p className="text-sm font-semibold text-primary mb-3">Our Experience</p>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Across insurance and consumer matters, our team has assisted with the resolution of disputes since
+                  2008, drawing on more than a decade and a half of domain experience.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </section>
@@ -211,6 +275,120 @@ export default function Landing() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Credibility / About */}
+      <section className="w-full px-6 py-12 lg:py-16 bg-white border-y">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <p className="text-sm font-semibold tracking-[0.24em] uppercase text-primary mb-3">About Amicus</p>
+            <h2 className="text-2xl lg:text-4xl font-bold mb-3">Amicus - Resolving Disputes, Amicably</h2>
+            <p className="text-muted-foreground max-w-3xl mx-auto">
+              Amicus is a single-window platform for resolving insurance and consumer disputes through mediation,
+              at an affordable cost. We help individuals raise, draft, and escalate their grievances to the
+              appropriate authority with clarity and ease.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            <Card className="xl:col-span-2 border-2 bg-gradient-to-br from-primary/5 to-transparent">
+              <CardContent className="p-6">
+                <p className="text-sm font-semibold text-primary mb-2">Who We Are</p>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  Amicus is a product of Claimchase Services Pvt. Ltd., a company incorporated on 29 February 2017.
+                </p>
+              </CardContent>
+            </Card>
+            <Card className="xl:col-span-3 border-2">
+              <CardContent className="p-6">
+                <p className="text-sm font-semibold text-primary mb-3">Why Choose Amicus</p>
+                <div className="space-y-3 text-sm leading-6 text-muted-foreground">
+                  {reasons.map((reason) => (
+                    <p key={reason}>{reason}</p>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Leadership */}
+      <section className="w-full px-6 py-12 lg:py-16 bg-muted/20">
+        <div className="max-w-6xl mx-auto">
+          <div className="text-center mb-10">
+            <h2 className="text-2xl lg:text-3xl font-bold mb-2">Leadership</h2>
+            <p className="text-muted-foreground">Experienced professionals guiding the platform and the resolution process.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {leadership.map((person) => (
+              <Card key={person.name} className="border-2 bg-white">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between gap-4 mb-3">
+                    <div>
+                      <h3 className="font-semibold text-lg">{person.name}</h3>
+                      <p className="text-sm text-primary font-medium">{person.title}</p>
+                    </div>
+                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+                      {person.name
+                        .split(" ")
+                        .map((part) => part[0])
+                        .slice(0, 2)
+                        .join("")}
+                    </div>
+                  </div>
+                  <p className="text-sm leading-6 text-muted-foreground">{person.description}</p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Domain Experts / Technology Partner */}
+      <section className="w-full px-6 py-12 lg:py-16 bg-white">
+        <div className="max-w-6xl mx-auto grid gap-4 lg:grid-cols-2">
+          <Card className="border-2">
+            <CardContent className="p-6">
+              <p className="text-sm font-semibold text-primary mb-3">Domain Experts</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                Amicus draws on a panel of specialists for expert opinions, including insurance veterans, legal
+                experts, cyber-security experts, and other domain professionals across the legal, medical, and
+                insurance fields.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {domainExperts.map((expertise) => (
+                  <Badge key={expertise} variant="secondary" className="rounded-full px-3 py-1">
+                    {expertise}
+                  </Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-2 bg-gradient-to-br from-primary/5 via-white to-amber-50/40">
+            <CardContent className="p-6">
+              <p className="text-sm font-semibold text-primary mb-3">Technology Partner</p>
+              <p className="text-sm leading-6 text-muted-foreground mb-4">
+                Our platform is built and maintained by Agnomatic LLP, founded by Mr. Rushikesh Pandit together
+                with Mr. Krish and Mr. Harsh Tiwari. The team brings over nine years of experience in digital
+                marketing and in building technology powered by artificial intelligence.
+              </p>
+              <div className="grid grid-cols-3 gap-3 text-center">
+                {[
+                  { value: "9+", label: "Years" },
+                  { value: "AI", label: "Powered" },
+                  { value: "24/7", label: "Platform" },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-2xl bg-white border p-3">
+                    <p className="text-lg font-bold text-foreground">{item.value}</p>
+                    <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
@@ -249,6 +427,21 @@ export default function Landing() {
             is submitted on your behalf without your explicit confirmation. AI services do not have access to
             your Gmail account or personal documents.
           </p>
+        </div>
+      </section>
+
+      {/* Important Notice */}
+      <section className="w-full px-6 py-10 bg-white border-b">
+        <div className="max-w-4xl mx-auto">
+          <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-6">
+            <p className="text-sm font-semibold text-amber-900 mb-2">Important Notice</p>
+            <p className="text-sm lg:text-base text-amber-900/90 leading-6">
+              Amicus and Claimchase Services Pvt. Ltd. provide facilitation and drafting assistance for dispute
+              resolution through mediation. We are not a law firm, and our services do not constitute legal advice
+              or legal representation. We do not guarantee any specific outcome. For matters requiring legal
+              counsel, please consult a qualified advocate.
+            </p>
+          </div>
         </div>
       </section>
 

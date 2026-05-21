@@ -13,7 +13,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 APPS_DIR = BASE_DIR / "claimchase" / "apps"
 
 # SECURITY
-SECRET_KEY = config('SECRET_KEY')
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-change-me-in-production')
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=lambda v: [s.strip() for s in v.split(',')])
 
@@ -79,14 +79,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'claimchase.wsgi.application'
-
-# Cache — Redis by default; override to LocMemCache in dev if no Redis available
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': config('REDIS_URL', default='redis://localhost:6379/1'),
-    }
-}
 
 # Database (override in dev.py/prod.py)
 DATABASES = {
@@ -183,12 +175,6 @@ CORS_ALLOW_METHODS = [
 # Frontend URL for document proxying (hides backend API URL)
 FRONTEND_URL = config('FRONTEND_URL', default='http://localhost:3001')
 
-# Google Cloud Pub/Sub webhook verification
-# Set to the full public URL of the webhook endpoint, e.g. https://yourdomain.com/webhooks/gmail/
-PUBSUB_AUDIENCE = config('PUBSUB_AUDIENCE', default='')
-# Optional: expected Pub/Sub push service account email for extra validation
-PUBSUB_SERVICE_ACCOUNT_EMAIL = config('PUBSUB_SERVICE_ACCOUNT_EMAIL', default='')
-
 # Allowed origins for document downloads (security)
 ALLOWED_DOCUMENT_ORIGINS = CORS_ALLOWED_ORIGINS + [FRONTEND_URL]
 
@@ -246,7 +232,7 @@ GMAIL_SCOPES = [
 ]
 
 # Google Login (SSO) — includes identity + Gmail send in one consent
-GOOGLE_LOGIN_REDIRECT_URI = config('GOOGLE_LOGIN_REDIRECT_URI', default='http://localhost:5173/auth/google/callback')
+GOOGLE_LOGIN_REDIRECT_URI = config('GOOGLE_LOGIN_REDIRECT_URI', default='http://localhost:8080/auth/google/callback')
 GOOGLE_LOGIN_SCOPES = [
     'openid',
     'https://www.googleapis.com/auth/userinfo.email',
@@ -282,6 +268,13 @@ cloudinary.config(
 
 # Set Cloudinary as default file storage
 DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+
+# OpenRouter AI configuration
+OPENROUTER_API_KEY = config('OPENROUTER_API_KEY', default='')
+# Fast/cheap model — runs on every document upload
+OPENROUTER_SUMMARY_MODEL = config('OPENROUTER_SUMMARY_MODEL', default='google/gemini-2.0-flash-001')
+# Quality model — runs only when user clicks "Generate with AI"
+OPENROUTER_DRAFT_MODEL = config('OPENROUTER_DRAFT_MODEL', default='google/gemini-2.0-flash-001')
 
 # Unfold Admin configuration
 UNFOLD = {
@@ -518,6 +511,21 @@ UNFOLD = {
                         "link": "/admin/users/customuser/",
                         "badge": "claimchase.admin_callbacks.badge_callback_users",
                         "badge_class": "bg-emerald-600 text-white",
+                    },
+                ],
+            },
+            # ══════════════════════════════════════════════════════════════
+            # AI SETTINGS
+            # ══════════════════════════════════════════════════════════════
+            {
+                "title": "🤖 AI Settings",
+                "separator": True,
+                "collapsible": False,
+                "items": [
+                    {
+                        "title": "Model Configuration",
+                        "icon": "psychology",
+                        "link": "/admin/grievance_core/aiconfig/",
                     },
                 ],
             },

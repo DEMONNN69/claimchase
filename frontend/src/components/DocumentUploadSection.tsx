@@ -71,19 +71,6 @@ export function DocumentUploadSection({ insuranceType, onDocumentsChange }: Docu
   const [uploadedDocuments, setUploadedDocuments] = useState<UploadedDocument[]>([]);
   
   const requirements = DOCUMENT_REQUIREMENTS[insuranceType] || [];
-  const mandatoryRequirements = requirements.filter(req => req.isMandatory);
-  const optionalRequirements = requirements.filter(req => !req.isMandatory);
-  
-  // Check which mandatory documents are uploaded
-  const uploadedMandatoryIds = new Set(
-    uploadedDocuments
-      .filter(doc => doc.isMandatory)
-      .map(doc => doc.requirementId)
-  );
-  
-  const allMandatoryUploaded = mandatoryRequirements.every(req =>
-    uploadedMandatoryIds.has(req.id)
-  );
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, requirement: DocumentRequirement) => {
     const files = Array.from(e.target.files || []);
@@ -99,25 +86,20 @@ export function DocumentUploadSection({ insuranceType, onDocumentsChange }: Docu
       return;
     }
     
+    // Treat all uploaded files as non-mandatory (optional)
     const newDocuments = files.map(file => ({
       file,
       requirementId: requirement.id,
       requirementLabel: requirement.label,
-      isMandatory: requirement.isMandatory,
+      isMandatory: false,
     }));
     
     const updatedDocuments = [...uploadedDocuments, ...newDocuments];
     setUploadedDocuments(updatedDocuments);
     
     // Check if all mandatory documents are uploaded
-    const updatedMandatoryIds = new Set(
-      updatedDocuments
-        .filter(doc => doc.isMandatory)
-        .map(doc => doc.requirementId)
-    );
-    const isValid = mandatoryRequirements.every(req => updatedMandatoryIds.has(req.id));
-    
-    onDocumentsChange(updatedDocuments, isValid);
+    // Documents are optional; always mark document list as valid
+    onDocumentsChange(updatedDocuments, true);
     
     toast.success(`${files.length} file(s) uploaded successfully`);
   };
@@ -126,15 +108,8 @@ export function DocumentUploadSection({ insuranceType, onDocumentsChange }: Docu
     const updatedDocuments = uploadedDocuments.filter((_, i) => i !== index);
     setUploadedDocuments(updatedDocuments);
     
-    // Recheck validation
-    const updatedMandatoryIds = new Set(
-      updatedDocuments
-        .filter(doc => doc.isMandatory)
-        .map(doc => doc.requirementId)
-    );
-    const isValid = mandatoryRequirements.every(req => updatedMandatoryIds.has(req.id));
-    
-    onDocumentsChange(updatedDocuments, isValid);
+    // Documents are optional; always mark document list as valid
+    onDocumentsChange(updatedDocuments, true);
   };
 
   const getUploadedCountForRequirement = (requirementId: string) => {
@@ -151,204 +126,84 @@ export function DocumentUploadSection({ insuranceType, onDocumentsChange }: Docu
 
   return (
     <div className="space-y-6">
-      {/* Mandatory Documents Section */}
-      {mandatoryRequirements.length > 0 && (
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <AlertCircle className="h-5 w-5 text-destructive" />
-            <h3 className="font-semibold text-lg">Mandatory Documents</h3>
-            <Badge variant="destructive" className="ml-auto">Required</Badge>
-          </div>
-          
-          <div className="space-y-4">
-            {mandatoryRequirements.map((requirement) => {
-              const uploadedCount = getUploadedCountForRequirement(requirement.id);
-              const isFulfilled = isRequirementFulfilled(requirement.id);
-              
-              return (
-                <div 
-                  key={requirement.id}
-                  className={cn(
-                    "border-2 rounded-lg p-4 transition-colors",
-                    isFulfilled ? "border-green-500 bg-green-50" : "border-red-200 bg-red-50"
-                  )}
+      {/* Documents Section */}
+      <div>
+        <div className="flex items-center gap-2 mb-4">
+          <FileText className="h-5 w-5 text-muted-foreground" />
+          <h3 className="font-semibold text-lg">Documents</h3>
+        </div>
+
+        <div className="space-y-4">
+          {requirements.map((requirement) => {
+            const uploadedCount = getUploadedCountForRequirement(requirement.id);
+
+            return (
+              <div 
+                key={requirement.id}
+                className="border rounded-lg p-4 bg-muted/30"
+              >
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex-1">
+                    <Label className="text-base font-medium">{requirement.label}</Label>
+                    {uploadedCount > 0 && (
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {uploadedCount} file(s) uploaded
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <input
+                  type="file"
+                  id={`upload-${requirement.id}`}
+                  className="hidden"
+                  onChange={(e) => handleFileUpload(e, requirement)}
+                  multiple
+                  accept="*/*"
+                />
+                <label 
+                  htmlFor={`upload-${requirement.id}`}
+                  className="cursor-pointer block"
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <Label className="text-base font-medium">{requirement.label}</Label>
-                        <span className="text-destructive text-lg">*</span>
-                        {isFulfilled && (
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
-                        )}
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-primary hover:bg-primary/5 transition-colors">
+                    <Upload className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
+                    <p className="text-sm font-medium">Click to upload</p>
+                    <p className="text-xs text-muted-foreground mt-1">Max file size: 10MB</p>
+                  </div>
+                </label>
+
+                {/* Show uploaded files for this requirement */}
+                {uploadedDocuments
+                  .filter(doc => doc.requirementId === requirement.id)
+                  .map((doc, index) => {
+                    const globalIndex = uploadedDocuments.indexOf(doc);
+                    return (
+                      <div 
+                        key={globalIndex}
+                        className="flex items-center justify-between p-3 bg-white border rounded-lg mt-2"
+                      >
+                        <div className="flex items-center gap-3 flex-1 min-w-0">
+                          <FileText className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                          <p className="text-sm font-medium truncate">{doc.file.name}</p>
+                          <span className="text-xs text-muted-foreground flex-shrink-0">
+                            {(doc.file.size / (1024 * 1024)).toFixed(2)} MB
+                          </span>
+                        </div>
+                        <button
+                          onClick={() => removeDocument(globalIndex)}
+                          className="ml-2 p-1 hover:bg-muted rounded transition-colors flex-shrink-0"
+                          type="button"
+                        >
+                          <X className="h-4 w-4 text-muted-foreground" />
+                        </button>
                       </div>
-                      {uploadedCount > 0 && (
-                        <p className="text-sm text-muted-foreground mt-1">
-                          {uploadedCount} file(s) uploaded
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <input
-                    type="file"
-                    id={`upload-${requirement.id}`}
-                    className="hidden"
-                    onChange={(e) => handleFileUpload(e, requirement)}
-                    multiple
-                    accept="*/*"
-                  />
-                  <label 
-                    htmlFor={`upload-${requirement.id}`}
-                    className="cursor-pointer block"
-                  >
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-primary hover:bg-primary/5 transition-colors">
-                      <Upload className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm font-medium">Click to upload</p>
-                      <p className="text-xs text-muted-foreground mt-1">Max file size: 10MB</p>
-                    </div>
-                  </label>
-
-                  {/* Show uploaded files for this requirement */}
-                  {uploadedDocuments
-                    .filter(doc => doc.requirementId === requirement.id)
-                    .map((doc, index) => {
-                      const globalIndex = uploadedDocuments.indexOf(doc);
-                      return (
-                        <div 
-                          key={globalIndex}
-                          className="flex items-center justify-between p-3 bg-white border rounded-lg mt-2"
-                        >
-                          <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <FileText className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                            <p className="text-sm font-medium truncate">{doc.file.name}</p>
-                            <span className="text-xs text-muted-foreground flex-shrink-0">
-                              {(doc.file.size / (1024 * 1024)).toFixed(2)} MB
-                            </span>
-                          </div>
-                          <button
-                            onClick={() => removeDocument(globalIndex)}
-                            className="ml-2 p-1 hover:bg-muted rounded transition-colors flex-shrink-0"
-                            type="button"
-                          >
-                            <X className="h-4 w-4 text-muted-foreground" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                </div>
-              );
-            })}
-          </div>
+                    );
+                  })}
+              </div>
+            );
+          })}
         </div>
-      )}
-
-      {/* Optional Documents Section */}
-      {optionalRequirements.length > 0 && (
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <FileText className="h-5 w-5 text-muted-foreground" />
-            <h3 className="font-semibold text-lg">Optional Documents</h3>
-            <Badge variant="secondary" className="ml-auto">Not Required</Badge>
-          </div>
-          
-          <div className="space-y-4">
-            {optionalRequirements.map((requirement) => {
-              const uploadedCount = getUploadedCountForRequirement(requirement.id);
-              
-              return (
-                <div 
-                  key={requirement.id}
-                  className="border rounded-lg p-4 bg-muted/30"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1">
-                      <Label className="text-base font-medium">{requirement.label}</Label>
-                      {uploadedCount > 0 && (
-                        <p className="text-sm text-muted-foreground mt-1">
-                          {uploadedCount} file(s) uploaded
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <input
-                    type="file"
-                    id={`upload-${requirement.id}`}
-                    className="hidden"
-                    onChange={(e) => handleFileUpload(e, requirement)}
-                    multiple
-                    accept="*/*"
-                  />
-                  <label 
-                    htmlFor={`upload-${requirement.id}`}
-                    className="cursor-pointer block"
-                  >
-                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-primary hover:bg-primary/5 transition-colors">
-                      <Upload className="h-6 w-6 text-muted-foreground mx-auto mb-2" />
-                      <p className="text-sm font-medium">Click to upload</p>
-                      <p className="text-xs text-muted-foreground mt-1">Max file size: 10MB</p>
-                    </div>
-                  </label>
-
-                  {/* Show uploaded files for this requirement */}
-                  {uploadedDocuments
-                    .filter(doc => doc.requirementId === requirement.id)
-                    .map((doc, index) => {
-                      const globalIndex = uploadedDocuments.indexOf(doc);
-                      return (
-                        <div 
-                          key={globalIndex}
-                          className="flex items-center justify-between p-3 bg-white border rounded-lg mt-2"
-                        >
-                          <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <FileText className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                            <p className="text-sm font-medium truncate">{doc.file.name}</p>
-                            <span className="text-xs text-muted-foreground flex-shrink-0">
-                              {(doc.file.size / (1024 * 1024)).toFixed(2)} MB
-                            </span>
-                          </div>
-                          <button
-                            onClick={() => removeDocument(globalIndex)}
-                            className="ml-2 p-1 hover:bg-muted rounded transition-colors flex-shrink-0"
-                            type="button"
-                          >
-                            <X className="h-4 w-4 text-muted-foreground" />
-                          </button>
-                        </div>
-                      );
-                    })}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Validation Message */}
-      {mandatoryRequirements.length > 0 && !allMandatoryUploaded && (
-        <div className="flex items-start gap-3 p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
-          <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-medium text-sm text-destructive">Missing mandatory documents</p>
-            <p className="text-sm text-muted-foreground mt-1">
-              Please upload all mandatory documents to proceed with case submission.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {allMandatoryUploaded && mandatoryRequirements.length > 0 && (
-        <div className="flex items-start gap-3 p-4 bg-green-50 border border-green-200 rounded-lg">
-          <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <p className="font-medium text-sm text-green-800">All mandatory documents uploaded</p>
-            <p className="text-sm text-green-700 mt-1">
-              You can proceed with submitting your case.
-            </p>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

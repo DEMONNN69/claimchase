@@ -12,6 +12,7 @@ pip-delete-this-arg.txt
 # Django specific
 *.log
 *.pot
+db.sqlite3
 local_settings.py
 media/
 static/

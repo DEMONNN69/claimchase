@@ -406,3 +406,6 @@ When deploying to production:
    ALLOWED_HOSTS = ['your-backend-domain.com']
    SECRET_KEY = os.getenv('SECRET_KEY')  # Use environment variable
    ```
+
+
+   

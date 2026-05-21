@@ -2,11 +2,11 @@
 .env
 .env.*
 !.env.example
-
+db.sqlite3
 # OS
 .DS_Store
 Thumbs.db
-
+env
 # Editor
 .vscode/
 .idea/

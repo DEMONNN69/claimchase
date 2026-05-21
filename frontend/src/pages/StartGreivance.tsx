@@ -70,6 +70,8 @@ export default function StartGreivance() {
   const [step, setStep] = useState(1);
   const [isSaving, setIsSaving] = useState(false);
 
+  const MIN_CLAIM_AMOUNT = 10000; // minimum allowed claim amount in rupees
+
   // Form data
   const [incidentData, setIncidentData] = useState({
     incident_date: "",
@@ -82,12 +84,17 @@ export default function StartGreivance() {
   // For formatted display and words
   const [claimAmountDisplay, setClaimAmountDisplay] = useState("");
   const [claimAmountWords, setClaimAmountWords] = useState("");
+  const [minToastShown, setMinToastShown] = useState(false);
 
   const [uploadedDocuments, setUploadedDocuments] = useState<any[]>([]);
   const [areDocumentsValid, setAreDocumentsValid] = useState(false);
 
-  const canProceedStep1 = incidentData.incident_date && incidentData.policy_number && incidentData.description && incidentData.insurance_type;
-  const canProceedStep2 = areDocumentsValid;
+  const claimAmountNumeric = incidentData.claim_amount ? parseInt(incidentData.claim_amount as any, 10) : 0;
+  const isClaimAmountValid = claimAmountNumeric >= MIN_CLAIM_AMOUNT;
+
+  const canProceedStep1 = incidentData.incident_date && incidentData.policy_number && incidentData.description && incidentData.insurance_type && isClaimAmountValid;
+  // Documents are optional now — allow proceeding from step 2 without uploaded files
+  const canProceedStep2 = true;
 
   const handleDocumentsChange = (documents: any[], isValid: boolean) => {
     setUploadedDocuments(documents);
@@ -101,6 +108,7 @@ export default function StartGreivance() {
       setIncidentData(prev => ({ ...prev, claim_amount: '' }));
       setClaimAmountDisplay('');
       setClaimAmountWords('');
+      setMinToastShown(false);
       return;
     }
     
@@ -114,6 +122,17 @@ export default function StartGreivance() {
     
     // Convert to words
     setClaimAmountWords(numberToIndianWords(numericValue));
+
+    // Show a one-time toast if below minimum
+    if (numericValue > 0 && numericValue < MIN_CLAIM_AMOUNT) {
+      if (!minToastShown) {
+        toast.error(`Minimum claim amount is ₹${MIN_CLAIM_AMOUNT.toLocaleString()}`);
+        setMinToastShown(true);
+      }
+    } else {
+      // reset flag when valid or cleared
+      if (minToastShown) setMinToastShown(false);
+    }
   };
 
   const handleNext = async () => {
@@ -161,7 +180,7 @@ export default function StartGreivance() {
           const uploadPromises = uploadedDocuments.map(doc => {
             const formData = new FormData();
             formData.append('file', doc.file);
-            formData.append('document_type', doc.isMandatory ? 'policy_document' : 'support_document');
+            formData.append('document_type', 'support_document');
             formData.append('description', `${doc.requirementLabel} - ${doc.file.name}`);
             return caseAPI.uploadDocument(caseId, formData);
           });
@@ -366,9 +385,15 @@ export default function StartGreivance() {
                         </p>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground mt-2">
-                      💡 Minimum claim amount is ₹20,000
-                    </p>
+                    {incidentData.claim_amount && !isClaimAmountValid ? (
+                      <p className="text-xs text-destructive mt-2">
+                        Minimum claim amount should be ₹10,000
+                      </p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Minimum claim amount should be ₹10,000
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -390,7 +415,7 @@ export default function StartGreivance() {
               <div className="animate-fade-in">
                 <h1 className="text-2xl lg:text-3xl font-bold mb-2">Upload Required Documents</h1>
                 <p className="text-muted-foreground mb-8">
-                  Please upload all mandatory documents for your {incidentData.insurance_type} insurance claim.
+                  Please upload any documents for your {incidentData.insurance_type} insurance claim.
                 </p>
 
                 <DocumentUploadSection 
@@ -456,9 +481,6 @@ export default function StartGreivance() {
                               <p className="font-medium">{doc.file.name}</p>
                               <p className="text-xs text-muted-foreground">{doc.requirementLabel}</p>
                             </div>
-                            {doc.isMandatory && (
-                              <span className="text-xs bg-destructive/10 text-destructive px-2 py-0.5 rounded">Mandatory</span>
-                            )}
                           </div>
                         ))}
                         <p className="text-xs text-muted-foreground pt-2">{uploadedDocuments.length} document(s) uploaded</p>
