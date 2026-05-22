@@ -4,217 +4,198 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AmicusClaims — Launching Soon</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Newsreader:ital,wght@1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Newsreader:ital,wght@1,400&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :root {
-      --forest: #0B1F17;
-      --green: #3BAA73;
-      --green-dark: #1B6B47;
-      --green-light: #E8F1EB;
-    }
-
     body {
       min-height: 100svh;
-      background: var(--forest);
+      background: #0B1F17;
       font-family: 'Nunito', system-ui, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
       color: #fff;
+      overflow: hidden;
     }
 
-    /* Ambient glow */
     .glow {
       position: fixed;
       border-radius: 50%;
-      filter: blur(120px);
+      filter: blur(100px);
       pointer-events: none;
-      opacity: 0.18;
-      animation: drift 8s ease-in-out infinite alternate;
+      opacity: 0.22;
+      will-change: transform;
     }
-    .glow-1 { width: 600px; height: 600px; background: var(--green); top: -200px; left: -150px; animation-delay: 0s; }
-    .glow-2 { width: 400px; height: 400px; background: #1de084; bottom: -100px; right: -100px; animation-delay: -3s; }
-    @keyframes drift {
-      from { transform: translate(0, 0) scale(1); }
-      to   { transform: translate(40px, 30px) scale(1.08); }
+    .g1 {
+      width: 500px; height: 500px;
+      background: #3BAA73;
+      top: -150px; left: -150px;
+      animation: move1 12s ease-in-out infinite alternate;
+    }
+    .g2 {
+      width: 350px; height: 350px;
+      background: #1de084;
+      bottom: -100px; right: -100px;
+      animation: move2 10s ease-in-out infinite alternate;
+    }
+    .g3 {
+      width: 280px; height: 280px;
+      background: #1B6B47;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: move3 14s ease-in-out infinite alternate;
+    }
+    @keyframes move1 {
+      0%   { transform: translate(0, 0); }
+      33%  { transform: translate(120px, 80px); }
+      66%  { transform: translate(60px, 180px); }
+      100% { transform: translate(200px, 50px); }
+    }
+    @keyframes move2 {
+      0%   { transform: translate(0, 0); }
+      50%  { transform: translate(-150px, -100px); }
+      100% { transform: translate(-80px, -200px); }
+    }
+    @keyframes move3 {
+      0%   { transform: translate(-50%, -50%) scale(1); }
+      50%  { transform: translate(-30%, -60%) scale(1.3); }
+      100% { transform: translate(-70%, -40%) scale(0.8); }
     }
 
-    .content {
-      position: relative;
-      z-index: 1;
+    .wrap {
       text-align: center;
       padding: 2rem 1.5rem;
-      max-width: 480px;
-      width: 100%;
     }
-
-    /* Logo mark */
-    .logo-mark {
-      width: 64px;
-      height: 64px;
-      background: linear-gradient(135deg, var(--green-dark), var(--green));
-      border-radius: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 1.5rem;
-      box-shadow: 0 8px 32px rgba(59,170,115,0.35);
-      animation: float 4s ease-in-out infinite;
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(-8px); }
-    }
-    .logo-mark svg { width: 32px; height: 32px; }
 
     .brand {
-      font-size: 1.125rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      margin-bottom: 1.25rem;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 2.5rem;
     }
 
     h1 {
-      font-size: clamp(2rem, 8vw, 3rem);
+      font-size: clamp(2rem, 7vw, 3.25rem);
       font-weight: 800;
-      line-height: 1.1;
       letter-spacing: -0.03em;
-      color: #fff;
+      line-height: 1.1;
       margin-bottom: 0.5rem;
     }
+
     h1 em {
       font-family: 'Newsreader', Georgia, serif;
       font-style: italic;
       font-weight: 400;
-      color: var(--green);
-      letter-spacing: -0.04em;
+      color: #3BAA73;
     }
 
     .sub {
-      font-size: 1rem;
-      color: rgba(255,255,255,0.5);
-      line-height: 1.6;
-      margin-bottom: 2.5rem;
-    }
-
-    /* Pulsing dots loader */
-    .dots {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      margin-bottom: 2.5rem;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      animation: pulse 1.4s ease-in-out infinite;
-    }
-    .dot:nth-child(2) { animation-delay: 0.2s; }
-    .dot:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes pulse {
-      0%, 80%, 100% { transform: scale(0.7); opacity: 0.4; }
-      40%            { transform: scale(1); opacity: 1; }
-    }
-
-    /* Notify form */
-    .notify-form {
-      display: flex;
-      gap: 8px;
-      max-width: 360px;
-      margin: 0 auto;
-    }
-    .notify-form input {
-      flex: 1;
-      height: 44px;
-      padding: 0 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255,255,255,0.12);
-      background: rgba(255,255,255,0.06);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.875rem;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    .notify-form input::placeholder { color: rgba(255,255,255,0.35); }
-    .notify-form input:focus { border-color: var(--green); }
-    .notify-form button {
-      height: 44px;
-      padding: 0 18px;
-      border-radius: 10px;
-      background: var(--green);
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.875rem;
+      font-size: 1.1rem;
       font-weight: 700;
-      border: none;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s, transform 0.15s;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 3rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
     }
-    .notify-form button:hover { background: #2e9962; transform: translateY(-1px); }
-    .notify-form button:active { transform: translateY(0); }
 
-    .footer-note {
-      margin-top: 3rem;
-      font-size: 0.75rem;
-      color: rgba(255,255,255,0.2);
+    /* Timer */
+    .timer {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+    }
+
+    .unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .num {
+      font-size: clamp(2.25rem, 9vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      min-width: 2ch;
+    }
+
+    .lbl {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+    }
+
+    .sep {
+      font-size: clamp(2rem, 8vw, 3rem);
+      font-weight: 800;
+      color: rgba(255,255,255,0.15);
+      align-self: flex-start;
+      padding-top: 0.1em;
+      line-height: 1;
+    }
+
+    .done {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #3BAA73;
+      letter-spacing: 0.05em;
     }
   </style>
 </head>
 <body>
-  <div class="glow glow-1"></div>
-  <div class="glow glow-2"></div>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="glow g3"></div>
 
-  <div class="content">
-    <div class="logo-mark">
-      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M16 4L6 10V22L16 28L26 22V10L16 4Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M11 16L14.5 19.5L21 13" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-
+  <div class="wrap">
     <p class="brand">AmicusClaims</p>
 
-    <h1>Your <em>claims</em><br>deserve justice.</h1>
+    <h1>Built for your<br><em>claims.</em></h1>
+    <p class="sub">Launching in</p>
 
-    <p class="sub">We're putting the finishing touches on something powerful.<br>Launch coming soon.</p>
-
-    <div class="dots">
-      <div class="dot"></div>
-      <div class="dot"></div>
-      <div class="dot"></div>
+    <div class="timer" id="timer">
+      <div class="unit"><span class="num" id="h">00</span><span class="lbl">Hours</span></div>
+      <div class="sep">:</div>
+      <div class="unit"><span class="num" id="m">00</span><span class="lbl">Minutes</span></div>
+      <div class="sep">:</div>
+      <div class="unit"><span class="num" id="s">00</span><span class="lbl">Seconds</span></div>
     </div>
-
-    <form class="notify-form" onsubmit="handleNotify(event)">
-      <input type="email" placeholder="Enter your email" id="email-input" />
-      <button type="submit">Notify me</button>
-    </form>
-
-    <p class="footer-note">No spam. Launch update only.</p>
   </div>
 
   <script>
-    function handleNotify(e) {
-      e.preventDefault();
-      const input = document.getElementById('email-input');
-      const btn = e.target.querySelector('button');
-      if (!input.value) return;
-      btn.textContent = "You're on the list!";
-      btn.style.background = '#1B6B47';
-      input.disabled = true;
-      btn.disabled = true;
+    // Target: May 23, 2026 at 13:00 IST (UTC+5:30)
+    const target = new Date('2026-05-23T13:00:00+05:30').getTime();
+
+    const hEl = document.getElementById('h');
+    const mEl = document.getElementById('m');
+    const sEl = document.getElementById('s');
+    const timerEl = document.getElementById('timer');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        timerEl.innerHTML = '<p class="done">We\'re live.</p>';
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      hEl.textContent = pad(Math.floor(totalSec / 3600));
+      mEl.textContent = pad(Math.floor((totalSec % 3600) / 60));
+      sEl.textContent = pad(totalSec % 60);
     }
+
+    tick();
+    setInterval(tick, 1000);
   </script>
 </body>
 </html>
