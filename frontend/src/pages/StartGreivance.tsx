@@ -206,12 +206,12 @@ export default function StartGreivance() {
                   <p className="text-xs font-semibold text-[#71717A] mb-2">Insurance Type <span className="text-red-500">*</span></p>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { value: 'health', label: 'Health', icon: '🏥' },
-                      { value: 'life', label: 'Life', icon: '🛡️' },
-                      { value: 'motor', label: 'Motor', icon: '🚗' },
-                      { value: 'home', label: 'Home', icon: '🏠' },
-                      { value: 'travel', label: 'Travel', icon: '✈️' },
-                      { value: 'consumer_dispute', label: 'Consumer', icon: '⚖️' },
+                      { value: 'health', label: 'Health', abbr: 'H' },
+                      { value: 'life', label: 'Life', abbr: 'L' },
+                      { value: 'motor', label: 'Motor', abbr: 'M' },
+                      { value: 'home', label: 'Home', abbr: 'Ho' },
+                      { value: 'travel', label: 'Travel', abbr: 'T' },
+                      { value: 'consumer_dispute', label: 'Consumer', abbr: 'C' },
                     ].map(t => (
                       <button
                         key={t.value}
@@ -223,7 +223,10 @@ export default function StartGreivance() {
                             : "border-[#E4E4E7] bg-white hover:border-[#C8DDD0]"
                         )}
                       >
-                        <div className="text-xl mb-1">{t.icon}</div>
+                        <div className={cn(
+                          "w-8 h-8 rounded-lg mx-auto mb-1 flex items-center justify-center text-xs font-bold",
+                          data.insurance_type === t.value ? "bg-[#3BAA73] text-white" : "bg-[#F4F4F5] text-[#71717A]"
+                        )}>{t.abbr}</div>
                         <div className={cn("text-xs font-bold", data.insurance_type === t.value ? "text-[#1B6B47]" : "text-[#09090B]")}>{t.label}</div>
                       </button>
                     ))}

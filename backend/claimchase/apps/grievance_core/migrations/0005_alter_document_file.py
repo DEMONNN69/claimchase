@@ -16,7 +16,7 @@ class Migration(migrations.Migration):
             name="file",
             field=models.FileField(
                 help_text="Uploaded document file",
-                max_length=255,
+                max_length=500,
                 upload_to="claimchase/documents/",
             ),
         ),

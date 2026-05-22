@@ -43,11 +43,11 @@ const categoryIcons: Record<string, any> = {
 
 // Friendly messages for each step
 const stepMessages = {
-  1: { greeting: "Hey there! 👋", question: "What's troubling you today?" },
-  2: { greeting: "Got it!", question: "Can you narrow it down?" },
-  3: { greeting: "Almost there!", question: "Who are we dealing with?" },
-  4: { greeting: "Tell us more", question: "What happened?" },
-  5: { greeting: "Last step! 🎉", question: "Any extra details?" },
+  1: { greeting: "Hey there!", question: "What's troubling you today?" },
+  2: { greeting: "Got it.", question: "Can you narrow it down?" },
+  3: { greeting: "Almost there.", question: "Who are we dealing with?" },
+  4: { greeting: "Tell us more.", question: "What happened?" },
+  5: { greeting: "Last step.", question: "Any extra details?" },
   6: { greeting: "All done!", question: "Here's your summary" },
 };
 
