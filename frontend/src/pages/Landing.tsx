@@ -49,8 +49,10 @@ function SectionHeader({ eyebrow, h2, accent, desc }: { eyebrow: string; h2: str
 
 export default function Landing() {
   const navigate = useNavigate();
-  const { t } = useTranslation("landing");
+  const { t, ready } = useTranslation("landing");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (!ready) return null;
 
   return (
     <div className="font-sans text-[#1a1a1a] bg-[#f9f9f7] antialiased w-full">
@@ -184,7 +186,7 @@ export default function Landing() {
               {/* sidebar — hidden on mobile */}
               <div className="hidden lg:block bg-[#f2f2ef] p-4 border-r border-[#ebebea] text-[13px]">
                 <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#8a8a80] mx-2 mb-2 font-semibold">{t("mockup.my_claims")}</div>
-                {(t("mockup.sidebar_items", { returnObjects: true }) as string[]).map((label, idx) => (
+                {(Array.isArray(t("mockup.sidebar_items", { returnObjects: true })) ? t("mockup.sidebar_items", { returnObjects: true }) as string[] : []).map((label, idx) => (
                   <div key={label} className={`px-2.5 py-2 rounded-md flex justify-between items-center mb-0.5 text-xs
                     ${idx === 0 ? "bg-white text-[#1a1a1a] shadow-sm" : "text-[#4a4a4a]"}`}>
                     <span className="truncate">{label}</span>
@@ -456,7 +458,7 @@ export default function Landing() {
               <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#1b6b47] font-semibold mb-4">{t("about.experts_label")}</div>
               <p className="text-sm text-[#4a4a4a] mb-4 leading-[1.65]">{t("about.experts_desc")}</p>
               <div className="flex flex-wrap gap-2">
-                {(t("about.tags", { returnObjects: true }) as string[]).map(tag => (
+                {(Array.isArray(t("about.tags", { returnObjects: true })) ? t("about.tags", { returnObjects: true }) as string[] : []).map(tag => (
                   <span key={tag} className="bg-[#f2f2ef] text-[#4a4a4a] px-3 py-1 rounded-full text-xs font-mono font-semibold">{tag}</span>
                 ))}
               </div>
@@ -547,7 +549,7 @@ export default function Landing() {
               <div key={colKey}>
                 <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-white mb-3.5 font-semibold">{t(`footer.cols.${colKey}`)}</div>
                 <ul className="list-none p-0 m-0 flex flex-col gap-2.5 text-sm">
-                  {(t(`footer.links.${colKey}`, { returnObjects: true }) as string[]).map(l => (
+                  {(Array.isArray(t(`footer.links.${colKey}`, { returnObjects: true })) ? t(`footer.links.${colKey}`, { returnObjects: true }) as string[] : []).map(l => (
                     <li key={l}><a href="#" className="text-white/45 hover:text-white/75 no-underline transition-colors">{l}</a></li>
                   ))}
                 </ul>
