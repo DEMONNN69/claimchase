@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"c:\\\\Users\\\\Harsh tiwari\\\\Desktop\\\\claimchase\\\\\" 2>/dev/null)",
+      "Read(//c/Users/Harsh tiwari/Desktop/claimchase\" 2>/dev/**)",
+      "PowerShell(ls \"c:\\\\Users\\\\Harsh tiwari\\\\Desktop\\\\claimchase\\\\\")",
+      "PowerShell(ls \"c:\\\\Users\\\\Harsh tiwari\\\\Desktop\\\\claimchase\\\\docs\\\\\")",
+      "PowerShell(Rename-Item \"c:\\\\Users\\\\Harsh tiwari\\\\Desktop\\\\claimchase\\\\backend\\\\claimchase\\\\apps\\\\grievance_core\\\\migrations\\\\0006_alter_document_file_r2.py\" \"0016_alter_document_file_r2.py\")",
+      "WebFetch(domain:api.anthropic.com)",
+      "Bash(mkdir -p /tmp/design_out)",
+      "Bash(gunzip -c '/mnt/c/Users/Harsh tiwari/.claude/projects/c--Users-Harsh-tiwari-Desktop-claimchase/59ffeea1-8421-41f5-b94f-2519b13782d8/tool-results/webfetch-1779475413901-6st56j.bin')",
+      "Bash(echo \"OK\")",
+      "Bash(echo \"FAIL\")",
+      "Read(//tmp/design_out/**)",
+      "Bash(cp '/mnt/c/Users/Harsh tiwari/.claude/projects/c--Users-Harsh-tiwari-Desktop-claimchase/59ffeea1-8421-41f5-b94f-2519b13782d8/tool-results/webfetch-1779475413901-6st56j.bin' /tmp/design.gz)",
+      "Bash(gunzip -f /tmp/design.gz)",
+      "Read(//tmp/**)",
+      "Bash(ls \"/mnt/c/Users/Harsh tiwari/.claude/projects/\" 2>/dev/null || echo \"WSL cannot see Windows .claude path\")",
+      "Read(//mnt/c/Users/Harsh tiwari/.claude/**)",
+      "Bash(python manage.py makemigrations consumer_disputes --name=\"add_ai_summary_to_dispute_document\")"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "code-review-graph"
+  ]
+}

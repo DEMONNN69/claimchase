@@ -58,9 +58,9 @@ export default function PDFViewer({ url, fileName, className }: PDFViewerProps) 
 
   if (error) {
     return (
-      <div className={cn("flex flex-col items-center justify-center h-full bg-slate-100 p-8", className)}>
+      <div className={cn("flex flex-col items-center justify-center h-full bg-[#F4F4F5] p-8", className)}>
         <AlertCircle className="h-12 w-12 text-red-400 mb-4" />
-        <p className="text-slate-600 text-center mb-4">{error}</p>
+        <p className="text-[#71717A] text-center mb-4">{error}</p>
         <a
           href={url}
           className="text-green-600 hover:underline flex items-center gap-2"
@@ -166,7 +166,7 @@ export default function PDFViewer({ url, fileName, className }: PDFViewerProps) 
         {loading && (
           <div className="flex flex-col items-center justify-center h-full">
             <Loader2 className="h-8 w-8 text-green-400 animate-spin mb-2" />
-            <span className="text-slate-400">Loading PDF...</span>
+            <span className="text-[#A1A1AA]">Loading PDF...</span>
           </div>
         )}
         
@@ -207,7 +207,7 @@ export default function PDFViewer({ url, fileName, className }: PDFViewerProps) 
               </button>
             ))}
             {numPages > 10 && (
-              <span className="text-slate-400 text-sm self-center">
+              <span className="text-[#A1A1AA] text-sm self-center">
                 ... +{numPages - 10} more
               </span>
             )}

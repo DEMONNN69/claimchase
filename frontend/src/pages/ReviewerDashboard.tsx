@@ -47,10 +47,10 @@ export default function ReviewerDashboard() {
 
   if (checkingOnboarding || loadingDashboard) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 text-green-500 animate-spin mx-auto" />
-          <p className="text-slate-500 mt-3">Loading your dashboard...</p>
+          <p className="text-[#71717A] mt-3">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -100,10 +100,10 @@ export default function ReviewerDashboard() {
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-bold text-slate-900">
+              <h1 className="text-xl font-bold text-[#09090B]">
                 Medical Review
               </h1>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#71717A]">
                 Welcome, Dr. {onboardingCheck?.profile?.full_name || user?.first_name}
               </p>
             </div>
@@ -111,7 +111,7 @@ export default function ReviewerDashboard() {
               variant="ghost"
               size="icon"
               onClick={() => refetch()}
-              className="text-slate-500"
+              className="text-[#71717A]"
             >
               <RefreshCw className="h-5 w-5" />
             </Button>
@@ -146,10 +146,10 @@ export default function ReviewerDashboard() {
                     <Icon className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-slate-900">
+                    <p className="text-2xl font-bold text-[#09090B]">
                       {stat.value}
                     </p>
-                    <p className="text-xs text-slate-500">{stat.label}</p>
+                    <p className="text-xs text-[#71717A]">{stat.label}</p>
                   </div>
                 </div>
               </motion.div>
@@ -205,10 +205,10 @@ export default function ReviewerDashboard() {
                 className="text-center py-12"
               >
                 <FolderOpen className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-slate-900">
+                <h3 className="text-lg font-medium text-[#09090B]">
                   No assignments yet
                 </h3>
-                <p className="text-slate-500 mt-1">
+                <p className="text-[#71717A] mt-1">
                   When documents are assigned for your review, they'll appear
                   here.
                 </p>
@@ -224,7 +224,7 @@ export default function ReviewerDashboard() {
             animate={{ opacity: 1, y: 0 }}
             className="mt-8 bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-5"
           >
-            <h3 className="font-semibold text-slate-900 mb-4">
+            <h3 className="font-semibold text-[#09090B] mb-4">
               Your Performance
             </h3>
             <div className="grid grid-cols-3 gap-4 text-center">
@@ -232,7 +232,7 @@ export default function ReviewerDashboard() {
                 <p className="text-2xl font-bold text-green-600">
                   {stats.total_documents_reviewed}
                 </p>
-                <p className="text-xs text-slate-500">Documents Reviewed</p>
+                <p className="text-xs text-[#71717A]">Documents Reviewed</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-emerald-600">
@@ -244,13 +244,13 @@ export default function ReviewerDashboard() {
                     : 0}
                   %
                 </p>
-                <p className="text-xs text-slate-500">Approval Rate</p>
+                <p className="text-xs text-[#71717A]">Approval Rate</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-green-700">
                   {stats.avg_review_time_hours.toFixed(1)}h
                 </p>
-                <p className="text-xs text-slate-500">Avg Review Time</p>
+                <p className="text-xs text-[#71717A]">Avg Review Time</p>
               </div>
             </div>
           </motion.div>
@@ -294,20 +294,20 @@ function CaseCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
-      className="bg-white rounded-2xl border border-slate-200 overflow-hidden hover:shadow-md transition-shadow"
+      className="bg-white rounded-2xl border border-[#E4E4E7] overflow-hidden hover:shadow-md transition-shadow"
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b bg-slate-50">
+      <div className="px-4 py-3 border-b bg-[#FAFAFA]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-slate-200 flex items-center justify-center">
-              <Building2 className="h-5 w-5 text-slate-600" />
+            <div className="w-10 h-10 rounded-xl bg-[#E4E4E7] flex items-center justify-center">
+              <Building2 className="h-5 w-5 text-[#71717A]" />
             </div>
             <div>
-              <p className="font-medium text-slate-900">
+              <p className="font-medium text-[#09090B]">
                 {caseGroup.insurance_company}
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#71717A]">
                 Case: {caseGroup.case_number}
               </p>
             </div>
@@ -328,18 +328,18 @@ function CaseCard({
         {/* Documents count */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-slate-400" />
-            <span className="text-sm text-slate-600">
+            <FileText className="h-4 w-4 text-[#A1A1AA]" />
+            <span className="text-sm text-[#71717A]">
               {totalDocs} document{totalDocs !== 1 ? "s" : ""} to review
             </span>
           </div>
-          <span className="text-sm font-medium text-slate-900">
+          <span className="text-sm font-medium text-[#09090B]">
             {reviewedDocs}/{totalDocs} reviewed
           </span>
         </div>
 
         {/* Progress bar */}
-        <div className="h-2 bg-slate-100 rounded-full overflow-hidden mb-4">
+        <div className="h-2 bg-[#F4F4F5] rounded-full overflow-hidden mb-4">
           <motion.div
             initial={{ width: 0 }}
             animate={{ width: `${progress}%` }}

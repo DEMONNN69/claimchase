@@ -8,7 +8,6 @@ import uuid
 from django.db import models
 from django.utils import timezone
 from claimchase.apps.users.models import CustomUser
-from cloudinary.models import CloudinaryField
 
 
 class DisputeCategory(models.Model):
@@ -94,7 +93,7 @@ class Entity(models.Model):
     name = models.CharField(max_length=255, unique=True)
     slug = models.SlugField(max_length=255, unique=True)
     description = models.TextField(blank=True)
-    logo = CloudinaryField('logo', blank=True, null=True)
+    logo = models.ImageField(upload_to='consumer_disputes/logos/', blank=True, null=True)
     website = models.URLField(blank=True)
     
     # Many-to-many relationship with categories
@@ -321,12 +320,9 @@ class DisputeDocument(models.Model):
         related_name='documents'
     )
     
-    file = CloudinaryField(
-        'dispute_document',
-        resource_type='raw',
-        folder='claimchase/dispute_documents',
-        use_filename=True,
-        unique_filename=True
+    file = models.FileField(
+        upload_to='consumer_disputes/documents/',
+        help_text="File upload to R2"
     )
     file_name = models.CharField(max_length=255)
     file_type = models.CharField(max_length=100, blank=True)
@@ -338,7 +334,8 @@ class DisputeDocument(models.Model):
         default='other'
     )
     description = models.TextField(blank=True)
-    
+    ai_summary = models.TextField(blank=True, default='')
+
     # Metadata
     uploaded_by = models.ForeignKey(
         CustomUser,
@@ -358,31 +355,13 @@ class DisputeDocument(models.Model):
     
     @property
     def file_url(self):
-        """Get a secure signed URL for the file (works with authenticated/restricted resources)"""
+        """Return a presigned R2 URL (valid 15 minutes)."""
         if self.file:
             try:
-                import cloudinary
-                import cloudinary.utils
-                
-                # Get the public_id from the file
-                public_id = str(self.file)
-                
-                # For authenticated/restricted files, use CloudinaryResource.build_url with authentication
-                # This generates a signed URL that works with restricted access control
-                signed_url = cloudinary.CloudinaryResource(public_id, resource_type='raw').build_url(
-                    sign_url=True,
-                    secure=True,
-                    type='authenticated'  # Critical: tells Cloudinary this is an authenticated resource
-                )
-                
-                if signed_url:
-                    return signed_url
+                return self.file.url
             except Exception as e:
                 import logging
-                logging.getLogger(__name__).warning(f"Failed to generate signed URL: {e}")
-            
-            # Fallback to regular URL (may not work for restricted files)
-            return self.file.url
+                logging.getLogger(__name__).warning(f"Failed to generate presigned URL: {e}")
         return None
 
 

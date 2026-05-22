@@ -55,28 +55,144 @@ def _call_openrouter(messages: list, max_tokens: int = 500, model: str = "") -> 
     raise last_exc
 
 
+IMAGE_MIME_TYPES = {
+    'image/jpeg', 'image/jpg', 'image/png', 'image/gif',
+    'image/webp', 'image/tiff', 'image/bmp',
+}
+
+
+VISION_API_URL = "https://vision.googleapis.com/v1/images:annotate"
+
+
+def _get_vision_auth_header() -> dict:
+    """Return Authorization header using service account credentials, falling back to API key."""
+    import base64 as _base64  # avoid name clash
+
+    creds_path = getattr(settings, 'GOOGLE_APPLICATION_CREDENTIALS', '')
+    if creds_path:
+        try:
+            from google.oauth2 import service_account
+            from google.auth.transport.requests import Request as GoogleRequest
+            creds = service_account.Credentials.from_service_account_file(
+                creds_path,
+                scopes=["https://www.googleapis.com/auth/cloud-vision"],
+            )
+            creds.refresh(GoogleRequest())
+            return {"Authorization": f"Bearer {creds.token}"}
+        except Exception as e:
+            logger.warning("Service account auth failed: %s", e)
+
+    # Fall back to API key
+    api_key = getattr(settings, 'GOOGLE_CLOUD_VISION_API', '')
+    if api_key:
+        return {"_use_api_key": api_key}
+
+    return {}
+
+
+def _ocr_image_bytes(image_bytes: bytes, mime_type: str = 'image/jpeg') -> str:
+    """Extract text from image bytes using Google Cloud Vision API (DOCUMENT_TEXT_DETECTION)."""
+    import base64
+
+    auth = _get_vision_auth_header()
+    if not auth:
+        logger.warning("Vision API not configured (no service account or API key); skipping OCR")
+        return ""
+
+    b64 = base64.b64encode(image_bytes).decode('utf-8')
+    payload = {
+        "requests": [{
+            "image": {"content": b64},
+            "features": [{"type": "DOCUMENT_TEXT_DETECTION", "maxResults": 1}],
+        }]
+    }
+
+    try:
+        if "_use_api_key" in auth:
+            response = requests.post(
+                VISION_API_URL,
+                params={"key": auth["_use_api_key"]},
+                json=payload,
+                timeout=60,
+            )
+        else:
+            response = requests.post(
+                VISION_API_URL,
+                headers={"Authorization": auth["Authorization"], "Content-Type": "application/json"},
+                json=payload,
+                timeout=60,
+            )
+        response.raise_for_status()
+        data = response.json()
+        annotation = data["responses"][0].get("fullTextAnnotation", {})
+        return annotation.get("text", "").strip()
+    except Exception as e:
+        logger.warning("Google Vision OCR failed: %s", e)
+        return ""
+
+
 def extract_text_from_file(file) -> str:
     """Extract text content from an uploaded file. Returns empty string on failure."""
     content_type = getattr(file, 'content_type', '') or ''
 
+    # --- Images: OCR via vision model ---
+    if content_type in IMAGE_MIME_TYPES or content_type.startswith('image/'):
+        try:
+            file.seek(0)
+            image_bytes = file.read()
+            file.seek(0)
+            return _ocr_image_bytes(image_bytes, mime_type=content_type)[:5000]
+        except Exception as e:
+            logger.warning("Image OCR failed: %s", e)
+            return ""
+
+    # --- PDFs: try text extraction first, fall back to per-page vision OCR ---
     if 'pdf' in content_type:
+        extracted_text = ""
         try:
             import pypdf
             file.seek(0)
             reader = pypdf.PdfReader(io.BytesIO(file.read()))
-            text = "".join((page.extract_text() or "") for page in reader.pages[:10])
+            extracted_text = "".join((page.extract_text() or "") for page in reader.pages[:10])
             file.seek(0)
-            return text[:5000]
         except ImportError:
             logger.warning("pypdf not installed; skipping PDF text extraction")
         except Exception as e:
             logger.warning("PDF text extraction failed: %s", e)
+            try:
+                file.seek(0)
+            except Exception:
+                pass
+
+        if extracted_text.strip():
+            return extracted_text[:5000]
+
+        # Scanned PDF — render pages to images and OCR
         try:
+            import fitz  # pymupdf
             file.seek(0)
-        except Exception:
-            pass
+            pdf_bytes = file.read()
+            file.seek(0)
+            doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+            page_texts = []
+            for page_num in range(min(len(doc), 5)):
+                page = doc[page_num]
+                mat = fitz.Matrix(2, 2)  # 2x zoom for better OCR accuracy
+                pix = page.get_pixmap(matrix=mat)
+                img_bytes = pix.tobytes("jpeg")
+                ocr_text = _ocr_image_bytes(img_bytes, mime_type='image/jpeg')
+                if ocr_text:
+                    page_texts.append(ocr_text)
+            doc.close()
+            combined = "\n\n".join(page_texts)
+            return combined[:5000]
+        except ImportError:
+            logger.warning("pymupdf not installed; cannot OCR scanned PDF pages")
+        except Exception as e:
+            logger.warning("Scanned PDF OCR failed: %s", e)
         return ""
 
+    # --- Plain text ---
     if 'text' in content_type:
         try:
             file.seek(0)

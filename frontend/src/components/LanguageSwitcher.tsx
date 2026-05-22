@@ -47,9 +47,10 @@ export function LanguageSwitcher({ variant = 'default' }: LanguageSwitcherProps)
   if (variant === 'compact') {
     return (
       <Select value={i18n.language} onValueChange={handleLanguageChange}>
-        <SelectTrigger className="w-12 h-8 p-0 border-0 bg-transparent hover:bg-muted">
-          <div className="flex items-center justify-center w-full">
-            <Globe className="h-4 w-4" />
+        <SelectTrigger className="w-auto h-8 px-2.5 gap-1 border border-white/25 bg-white/8 hover:bg-white/15 text-white transition-colors">
+          <div className="flex items-center gap-1.5">
+            <Globe className="h-3.5 w-3.5 text-white" />
+            <span className="text-xs font-medium uppercase text-white">{i18n.language.slice(0, 2)}</span>
           </div>
         </SelectTrigger>
         <SelectContent>

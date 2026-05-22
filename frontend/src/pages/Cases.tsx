@@ -1,42 +1,45 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { motion } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { Plus, Search, FileEdit, Eye, ChevronRight } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
-import { 
-  FileText, 
-  Plus, 
-  Search, 
-  Filter, 
-  Calendar,
-  Building2,
-  Clock,
-  CheckCircle,
-  AlertCircle,
-  FileEdit,
-  Eye,
-} from "lucide-react";
 import { useCases } from "@/hooks/useApi";
 import { useAuth } from "@/contexts/AuthContext";
 import { NotificationBell } from "@/components/NotificationBell";
 import { CasesListSkeleton } from "@/components/LoadingSkeletons";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
 
-const getProgressSteps = (status: string, t: any) => {
-  const steps = [
-    { name: t('progress_steps.draft_created'), completed: true },
-    { name: t('progress_steps.submitted'), completed: ['submitted', 'in_review', 'resolved', 'rejected'].includes(status) },
-    { name: t('progress_steps.under_review'), completed: ['in_review', 'resolved', 'rejected'].includes(status) },
-    { name: t('progress_steps.resolved'), completed: ['resolved'].includes(status) },
-  ];
-  
-  const currentStep = steps.filter(s => s.completed).length;
-  return { currentStep, totalSteps: steps.length };
+const statusColor: Record<string, string> = {
+  draft: '#F59E0B',
+  submitted: '#3B82F6',
+  in_review: '#F59E0B',
+  resolved: '#3BAA73',
+  rejected: '#EF4444',
+};
+
+const StatusTag = ({ status }: { status: string }) => {
+  const map: Record<string, { label: string; bg: string; text: string; border: string }> = {
+    draft:     { label: 'Draft',     bg: '#FFFBEB', text: '#D97706', border: '#FDE68A' },
+    submitted: { label: 'Submitted', bg: '#EFF6FF', text: '#2563EB', border: '#BFDBFE' },
+    in_review: { label: 'In Review', bg: '#FFFBEB', text: '#D97706', border: '#FDE68A' },
+    resolved:  { label: 'Resolved',  bg: '#E8F1EB', text: '#1B6B47', border: '#C8DDD0' },
+    rejected:  { label: 'Rejected',  bg: '#FEF2F2', text: '#DC2626', border: '#FECACA' },
+  };
+  const s = map[status] ?? { label: status, bg: '#F4F4F5', text: '#71717A', border: '#E4E4E7' };
+  return (
+    <span
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide border flex-shrink-0"
+      style={{ background: s.bg, color: s.text, borderColor: s.border }}
+    >
+      <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: s.text }} />
+      {s.label}
+    </span>
+  );
+};
+
+const getProgress = (status: string) => {
+  const map: Record<string, number> = { draft: 10, submitted: 40, in_review: 65, resolved: 100, rejected: 0 };
+  return map[status] ?? 0;
 };
 
 export default function Cases() {
@@ -45,53 +48,42 @@ export default function Cases() {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  
+
   const { data: cases = [], isLoading } = useCases();
 
-  // Status config that uses translations
-  const statusConfig = {
-    draft: { label: t('status.draft'), color: 'bg-orange-500/10 text-orange-600 border-orange-200', icon: FileEdit },
-    submitted: { label: t('status.submitted'), color: 'bg-green-500/10 text-green-600 border-green-200', icon: Clock },
-    in_review: { label: t('status.in_review'), color: 'bg-green-100/10 text-green-700 border-purple-200', icon: Clock },
-    resolved: { label: t('status.resolved'), color: 'bg-green-500/10 text-green-600 border-green-200', icon: CheckCircle },
-    rejected: { label: t('status.rejected'), color: 'bg-red-500/10 text-red-600 border-red-200', icon: AlertCircle },
-  };
-
-  // Filter cases based on search and status
-  const filteredCases = cases.filter((case_item: any) => {
-    const matchesSearch = case_item.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         case_item.case_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         case_item.insurance_company_name?.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesStatus = statusFilter === "all" || case_item.status === statusFilter;
-    
-    return matchesSearch && matchesStatus;
+  const filteredCases = cases.filter((c: any) => {
+    const ms = c.subject.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.case_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.insurance_company_name?.toLowerCase().includes(searchQuery.toLowerCase());
+    const mf = statusFilter === "all" || c.status === statusFilter ||
+      (statusFilter === "active" && ["submitted", "in_review"].includes(c.status));
+    return ms && mf;
   });
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-  };
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
-  if (isLoading) {
-    return <CasesListSkeleton />;
-  }
+  const tabs = [
+    { k: 'all', l: 'All', count: cases.length },
+    { k: 'draft', l: 'Draft', count: cases.filter((c: any) => c.status === 'draft').length },
+    { k: 'active', l: 'Active', count: cases.filter((c: any) => ['submitted', 'in_review'].includes(c.status)).length },
+    { k: 'resolved', l: 'Resolved', count: cases.filter((c: any) => c.status === 'resolved').length },
+    { k: 'rejected', l: 'Rejected', count: cases.filter((c: any) => c.status === 'rejected').length },
+  ];
+
+  if (isLoading) return <CasesListSkeleton />;
 
   return (
-    <div className="min-h-screen bg-slate-50 overflow-x-hidden">
-      {/* Mobile Navbar - Only visible on mobile */}
-      <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-40">
+    <div className="min-h-screen bg-[#FAFAFA]">
+      {/* ── Mobile topbar ── */}
+      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-5 py-3 sticky top-0 z-40">
         <div className="flex items-center justify-between">
           <BrandLogo size="sm" />
           <div className="flex items-center gap-2">
             <NotificationBell />
             <button
               onClick={() => navigate("/settings")}
-              className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm hover:bg-primary/20 transition-colors"
-              aria-label="Settings"
+              className="w-8 h-8 rounded-full bg-[#E8F1EB] border border-[#C8DDD0] flex items-center justify-center text-[#1B6B47] text-sm font-bold"
             >
               {user?.first_name?.[0]?.toUpperCase() ?? "?"}
             </button>
@@ -99,198 +91,161 @@ export default function Cases() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 w-full overflow-hidden">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8">
-          <div className="min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 truncate">{t('title')}</h1>
-            <p className="text-slate-600 mt-1 text-sm sm:text-base">
-              {t('subtitle')}
-            </p>
+      {/* ── Header ── */}
+      <div className="bg-white border-b border-[#E4E4E7] sticky top-0 lg:top-0 z-30">
+        <div className="max-w-3xl mx-auto px-5 lg:px-8 py-4 lg:py-5">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h1 className="text-[22px] lg:text-[28px] font-semibold text-[#09090B] tracking-tight">My Cases</h1>
+              <p className="text-sm text-[#71717A] mt-0.5">{cases.length} cases</p>
+            </div>
+            <button
+              onClick={() => navigate("/start-grievance")}
+              className="flex items-center gap-1.5 px-3 py-2 bg-[#1B6B47] hover:bg-[#155c3c] text-white text-xs font-bold rounded-[10px] tracking-tight transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">New Grievance</span>
+              <span className="sm:hidden">New</span>
+            </button>
           </div>
-          <Button 
-            onClick={() => navigate("/start-grievance")}
-            className="gap-2 mt-4 sm:mt-0 w-full sm:w-auto"
-          >
-            <Plus className="h-4 w-4" />
-            {t('actions.new_case')}
-          </Button>
+
+          {/* Summary pills */}
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-hide">
+            {[
+              { v: String(cases.length), l: 'Total' },
+              { v: String(cases.filter((c: any) => ['submitted', 'in_review'].includes(c.status)).length), l: 'Active' },
+              { v: String(cases.filter((c: any) => c.status === 'resolved').length), l: 'Won' },
+              { v: String(cases.filter((c: any) => c.status === 'draft').length), l: 'Draft' },
+            ].map(({ v, l }) => (
+              <div key={l} className="flex-shrink-0 flex items-center gap-1.5 bg-[#F4F4F5] border border-[#E4E4E7] rounded-full px-3 py-1.5">
+                <span className="text-sm font-semibold text-[#09090B]">{v}</span>
+                <span className="text-xs text-[#71717A]">{l}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 mb-6 sm:mb-8">
-          <Card>
-            <CardContent className="p-3 sm:p-6">
-              <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-slate-900">{cases.length}</p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-tight">{t('stats.total_cases')}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-3 sm:p-6">
-              <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-orange-600">
-                  {cases.filter((c: any) => c.status === 'draft').length}
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-tight">{t('stats.draft')}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-3 sm:p-6">
-              <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-green-600">
-                  {cases.filter((c: any) => ['submitted', 'in_review'].includes(c.status)).length}
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-tight">{t('stats.active')}</p>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-3 sm:p-6">
-              <div className="text-center">
-                <p className="text-xl sm:text-2xl font-bold text-green-600">
-                  {cases.filter((c: any) => c.status === 'resolved').length}
-                </p>
-                <p className="text-xs sm:text-sm text-slate-600 leading-tight">{t('stats.resolved')}</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-            <Input
-              placeholder={t('search_placeholder')}
+        {/* Search + filter tabs */}
+        <div className="max-w-3xl mx-auto px-5 lg:px-8 pb-0">
+          <div className="relative mb-3">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A1A1AA]" />
+            <input
+              type="text"
+              placeholder="Search cases…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
+              className="w-full pl-9 pr-3 py-2.5 bg-[#FAFAFA] border border-[#E4E4E7] rounded-[10px] outline-none text-sm text-[#09090B] placeholder:text-[#A1A1AA] focus:border-[#3BAA73] transition-colors"
             />
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-          >
-            <option value="all">{t('filters.all')}</option>
-            <option value="draft">{t('filters.draft')}</option>
-            <option value="submitted">{t('filters.submitted')}</option>
-            <option value="in_review">{t('filters.in_review')}</option>
-            <option value="resolved">{t('filters.resolved')}</option>
-            <option value="rejected">{t('filters.rejected')}</option>
-          </select>
+          <div className="flex gap-1.5 overflow-x-auto pb-3 scrollbar-hide">
+            {tabs.map(tab => (
+              <button
+                key={tab.k}
+                onClick={() => setStatusFilter(tab.k)}
+                className={cn(
+                  "flex-shrink-0 px-3.5 py-1.5 rounded-full border text-xs font-bold transition-all",
+                  statusFilter === tab.k
+                    ? "bg-[#1B6B47] border-[#1B6B47] text-white"
+                    : "border-[#E4E4E7] text-[#71717A] hover:border-[#D4D4D8]"
+                )}
+              >
+                {tab.l} {tab.count > 0 && <span className="opacity-70 ml-1">{tab.count}</span>}
+              </button>
+            ))}
+          </div>
         </div>
+      </div>
 
-        {/* Cases List */}
+      {/* ── Cases list ── */}
+      <div className="max-w-3xl mx-auto">
         {filteredCases.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="p-12 text-center">
-              <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
-              <h3 className="font-semibold text-slate-900 mb-2">
-                {searchQuery || statusFilter !== "all" ? t('empty_state.no_matches') : t('empty_state.no_cases')}
-              </h3>
-              <p className="text-slate-600 mb-6">
-                {searchQuery || statusFilter !== "all" 
-                  ? t('empty_state.adjust_filters') 
-                  : t('empty_state.start_first')}
-              </p>
-              {(!searchQuery && statusFilter === "all") && (
-                <Button onClick={() => navigate("/start-grievance")} className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  {t('empty_state.create_first')}
-                </Button>
-              )}
-            </CardContent>
-          </Card>
+          <div className="px-5 lg:px-8 py-16 text-center">
+            <div className="w-12 h-12 bg-[#F4F4F5] rounded-2xl flex items-center justify-center mx-auto mb-3">
+              <Search className="h-6 w-6 text-[#A1A1AA]" />
+            </div>
+            <h3 className="font-semibold text-[#09090B] mb-1">
+              {searchQuery || statusFilter !== "all" ? "No cases found" : "No cases yet"}
+            </h3>
+            <p className="text-sm text-[#71717A] mb-4">
+              {searchQuery || statusFilter !== "all" ? "Try a different search or filter" : "File your first grievance to get started."}
+            </p>
+            {!searchQuery && statusFilter === "all" && (
+              <button
+                onClick={() => navigate("/start-grievance")}
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#1B6B47] hover:bg-[#155c3c] text-white text-sm font-bold rounded-[10px] tracking-tight transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                File first grievance
+              </button>
+            )}
+          </div>
         ) : (
-          <div className="space-y-4">
-            {filteredCases.map((case_item: any, index: number) => {
-              const progress = getProgressSteps(case_item.status, t);
-              const statusInfo = statusConfig[case_item.status as keyof typeof statusConfig];
-              
+          <div className="bg-white border-b border-[#E4E4E7]">
+            {filteredCases.map((c: any, i: number) => {
+              const progress = getProgress(c.status);
               return (
-                <motion.div
-                  key={case_item.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
+                <div
+                  key={c.id}
+                  className={cn(
+                    "px-5 lg:px-8 py-4 cursor-pointer hover:bg-[#FAFAFA] transition-colors",
+                    i < filteredCases.length - 1 && "border-b border-[#E4E4E7]"
+                  )}
+                  onClick={() => navigate(`/cases/${c.id}`)}
                 >
-                  <Card className="hover:shadow-md transition-shadow overflow-hidden">
-                    <CardContent className="p-4 sm:p-6">
-                      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                        {/* Case Info */}
-                        <div className="flex-1 space-y-3 min-w-0">
-                          <div className="flex items-start gap-3">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex flex-wrap items-center gap-2 mb-1">
-                                <h3 className="font-semibold text-slate-900 text-sm sm:text-base truncate">
-                                  {t('case_number', { number: case_item.case_number })}
-                                </h3>
-                                <Badge className={cn("text-xs flex-shrink-0", statusInfo?.color)}>
-                                  {statusInfo?.label}
-                                </Badge>
-                              </div>
-                              <p className="text-slate-700 mb-2 text-sm line-clamp-2">{case_item.subject}</p>
-                              
-                              <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-slate-500">
-                                {case_item.insurance_company_name && (
-                                  <div className="flex items-center gap-1 truncate max-w-[150px] sm:max-w-none">
-                                    <Building2 className="h-3 w-3 flex-shrink-0" />
-                                    <span className="truncate">{case_item.insurance_company_name}</span>
-                                  </div>
-                                )}
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="h-3 w-3 flex-shrink-0" />
-                                  {formatDate(case_item.created_at)}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                  <div className="flex items-start gap-3">
+                    {/* Status dot */}
+                    <div className="mt-1.5 w-2 h-2 rounded-full flex-shrink-0" style={{ background: statusColor[c.status] ?? '#71717A' }} />
 
-                          {/* Progress */}
-                          <div className="flex items-center gap-3">
-                            <div className="flex-1 bg-slate-100 rounded-full h-1.5">
-                              <div 
-                                className="bg-primary h-1.5 rounded-full transition-all duration-300"
-                                style={{ width: `${(progress.currentStep / progress.totalSteps) * 100}%` }}
-                              />
-                            </div>
-                            <span className="text-xs text-slate-500 whitespace-nowrap">
-                              {t('progress_text', { current: progress.currentStep, total: progress.totalSteps })}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Actions */}
-                        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                          {case_item.status === 'draft' && (
-                            <Button
-                              variant="outline"
-                              onClick={() => navigate(`/drafter/${case_item.id}`)}
-                              className="gap-2 w-full sm:w-auto text-sm"
-                            >
-                              <FileEdit className="h-4 w-4" />
-                              {t('actions.edit_draft')}
-                            </Button>
-                          )}
-                          <Button
-                            onClick={() => navigate(`/cases/${case_item.id}`)}
-                            className="gap-2 w-full sm:w-auto text-sm"
-                          >
-                            <Eye className="h-4 w-4" />
-                            {t('actions.view_details')}
-                          </Button>
-                        </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
+                        <span className="text-sm font-bold text-[#09090B] truncate">
+                          {c.insurance_company_name || c.subject}
+                        </span>
+                        <StatusTag status={c.status} />
                       </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                      <p className="text-xs text-[#71717A] mb-2 truncate">{c.case_number} · {formatDate(c.created_at)}</p>
+                      {c.subject && c.insurance_company_name && (
+                        <p className="text-xs text-[#71717A] mb-2 line-clamp-1">{c.subject}</p>
+                      )}
+
+                      {/* Progress bar */}
+                      <div className="h-1 bg-[#F4F4F5] rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{ width: `${progress}%`, background: statusColor[c.status] ?? '#71717A' }}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex gap-1.5 flex-shrink-0 ml-2" onClick={(e) => e.stopPropagation()}>
+                      {c.status === 'draft' && (
+                        <button
+                          onClick={() => navigate(`/drafter/${c.id}`)}
+                          className="p-2 hover:bg-[#F4F4F5] rounded-lg transition-colors"
+                          title="Edit draft"
+                        >
+                          <FileEdit className="h-3.5 w-3.5 text-[#71717A]" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => navigate(`/cases/${c.id}`)}
+                        className="p-2 hover:bg-[#F4F4F5] rounded-lg transition-colors"
+                      >
+                        <ChevronRight className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
               );
             })}
           </div>
+        )}
+
+        {filteredCases.length > 0 && (
+          <p className="text-center text-xs text-[#A1A1AA] py-5">
+            Showing {filteredCases.length} of {cases.length} cases
+          </p>
         )}
       </div>
     </div>

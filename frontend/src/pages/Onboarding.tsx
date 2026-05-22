@@ -118,7 +118,7 @@ export default function Onboarding() {
   return (
     <div className="min-h-screen w-full flex flex-col lg:flex-row">
       {/* Left Panel - Branding (hidden on mobile for more form space) */}
-      <div className="hidden lg:flex lg:w-2/5 bg-gradient-to-br from-primary to-primary/80 p-12 flex-col justify-between">
+      <div className="hidden lg:flex lg:w-2/5 bg-[#0B1F17] p-12 flex-col justify-between">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
             <Shield className="h-5 w-5 text-white" />

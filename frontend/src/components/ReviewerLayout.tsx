@@ -38,7 +38,7 @@ function LegalFooter() {
 
 export function ReviewerLayout() {
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col" style={{ paddingBottom: "36px" }}>
+    <div className="min-h-screen bg-[#FAFAFA] flex flex-col" style={{ paddingBottom: "36px" }}>
       <ReviewerHeader />
       <main className="flex-1 pb-20 md:pb-0">
         <Outlet />

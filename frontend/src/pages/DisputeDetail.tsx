@@ -111,7 +111,7 @@ export default function DisputeDetail() {
   const getStatusBadge = (status: string) => {
     const statusMap = {
       'new': { label: 'New', className: 'bg-green-500' },
-      'draft': { label: 'Draft', className: 'bg-gray-500' },
+      'draft': { label: 'Draft', className: 'bg-[#FAFAFA]0' },
       'submitted': { label: 'Submitted', className: 'bg-green-500' },
       'under_review': { label: 'Under Review', className: 'bg-yellow-500' },
       'resolved': { label: 'Resolved', className: 'bg-green-500' },
@@ -195,7 +195,7 @@ export default function DisputeDetail() {
             </p>
           </div>
         </div>
-        {dispute.status ? getStatusBadge(dispute.status) : <Badge className="bg-gray-500 text-white">Unknown</Badge>}
+        {dispute.status ? getStatusBadge(dispute.status) : <Badge className="bg-[#FAFAFA]0 text-white">Unknown</Badge>}
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">

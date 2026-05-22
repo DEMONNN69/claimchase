@@ -189,14 +189,14 @@ export default function OmbudsmanGuide() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading guide...</p>
+          <p className="text-[#71717A]">Loading guide...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-[#FAFAFA] py-8">
       <div className="max-w-5xl mx-auto px-4">
         {/* Header */}
         <div className="mb-6">
@@ -209,10 +209,10 @@ export default function OmbudsmanGuide() {
             Back to Case
           </Button>
           
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-3xl font-bold text-[#09090B] mb-2">
             Ombudsman Form Guide
           </h1>
-          <p className="text-gray-600">
+          <p className="text-[#71717A]">
             Follow these steps to properly file your complaint with the Insurance Ombudsman
           </p>
         </div>
@@ -225,7 +225,7 @@ export default function OmbudsmanGuide() {
                 <p className="text-sm font-medium text-gray-700">
                   Step {currentStep} of 15
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#71717A]">
                   {completedSteps.length} steps viewed
                 </p>
               </div>
@@ -237,7 +237,7 @@ export default function OmbudsmanGuide() {
                   </span>
                 )}
                 {isSaving && (
-                  <span className="text-xs text-gray-500">Saving...</span>
+                  <span className="text-xs text-[#71717A]">Saving...</span>
                 )}
               </div>
             </div>
@@ -249,16 +249,16 @@ export default function OmbudsmanGuide() {
         <Card className="p-6 mb-6">
           <div className="space-y-4">
             <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
+              <h2 className="text-xl font-semibold text-[#09090B] mb-2">
                 {STEP_DESCRIPTIONS[currentStep - 1].title}
               </h2>
-              <p className="text-gray-600">
+              <p className="text-[#71717A]">
                 {STEP_DESCRIPTIONS[currentStep - 1].description}
               </p>
             </div>
 
             {/* Image */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div className="bg-white rounded-lg border border-[#E4E4E7] overflow-hidden">
               <img
                 src={`/images/ombudsman_process/${currentStep}.png`}
                 alt={`Step ${currentStep}: ${STEP_DESCRIPTIONS[currentStep - 1].title}`}
@@ -317,7 +317,7 @@ export default function OmbudsmanGuide() {
                   ? 'bg-green-600 text-white ring-4 ring-green-100'
                   : completedSteps.includes(step)
                   ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  : 'bg-[#F4F4F5] text-[#71717A] hover:bg-[#E4E4E7]'
               }`}
             >
               {step}

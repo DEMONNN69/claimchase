@@ -1,496 +1,566 @@
-import { Shield, FileText, Mail, Scale, ArrowRight, CheckCircle2, Users, Clock, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { BrandLogo } from "@/components/BrandLogo";
 
+function Ai({ children, hero }: { children: React.ReactNode; hero?: boolean }) {
+  return (
+    <span
+      className="text-[#3baa73] italic"
+      style={{
+        fontFamily: "'Newsreader', Georgia, serif",
+        fontWeight: 400,
+        letterSpacing: "-0.04em",
+        fontSize: hero ? "1.15em" : undefined,
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function Eyebrow({ children, light }: { children: React.ReactNode; light?: boolean }) {
+  return (
+    <div className={`font-mono text-[11px] tracking-[0.16em] uppercase font-semibold ${light ? "text-white/45" : "text-[#1b6b47]"}`}>
+      {children}
+    </div>
+  );
+}
+
+function SectionHeader({ eyebrow, h2, accent, desc }: { eyebrow: string; h2: string; accent: string; desc?: string }) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-10 lg:gap-16 items-start mb-12 lg:mb-16">
+      <div>
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2 className="text-4xl md:text-5xl lg:text-[56px] tracking-[-0.03em] leading-[1.02] mt-3 font-bold">
+          {h2} <Ai>{accent}</Ai>
+        </h2>
+      </div>
+      {desc && (
+        <div className="lg:pt-7">
+          <p className="text-[#4a4a4a] text-base md:text-lg leading-relaxed">{desc}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Landing() {
   const navigate = useNavigate();
-  const { t } = useTranslation('landing');
-
-  const services = [
-    {
-      icon: FileText,
-      title: t('services.draft_grievance.title'),
-      description: t('services.draft_grievance.description'),
-      color: "bg-green-500/10 text-green-600",
-    },
-    {
-      icon: Mail,
-      title: t('services.send_track.title'),
-      description: t('services.send_track.description'),
-      color: "bg-green-500/10 text-green-600",
-    },
-    {
-      icon: Scale,
-      title: t('services.ombudsman.title'),
-      description: t('services.ombudsman.description'),
-      color: "bg-orange-500/10 text-orange-600",
-    },
-    {
-      icon: Users,
-      title: t('services.expert_help.title'),
-      description: t('services.expert_help.description'),
-      color: "bg-green-100/10 text-green-700",
-    },
-  ];
-
-  const stats = [
-    { value: "10K+", label: t('stats.claims_resolved') },
-    { value: "₹50Cr+", label: t('stats.amount_recovered') },
-    { value: "4.8★", label: t('stats.user_rating') },
-  ];
-
-  const leadership = [
-    {
-      name: "Mr. Hemant R. Sharma",
-      title: "Founder",
-      description:
-        "Over 39 years of service-industry experience, including more than 19 years in insurance dispute resolution. His work spans health insurance claims of cooperative society employees, bank-related insurance disputes, policy wording reviews, and banking grievances including cyber-fraud cases.",
-    },
-    {
-      name: "Mr. Sagar Itadkar",
-      title: "Leadership",
-      description:
-        "More than 14 years of experience in the service industry, including over two years with Claimchase Services Pvt. Ltd.",
-    },
-  ];
-
-  const domainExperts = [
-    "Insurance veterans",
-    "Legal experts",
-    "Cyber-security experts",
-    "Legal, medical, and insurance specialists",
-  ];
-
-  const servicePoints = [
-    "Drafting clear, well-structured complaints and representations for your dispute.",
-    "Connecting you with the appropriate grievance-redressal authority through our platform.",
-    "Pursuing resolution through mediation by presenting the reasons a dispute merits a fair outcome.",
-    "Supporting escalation to higher levels where an initial response is inadequate.",
-  ];
-
-  const reasons = [
-    "Consumers often struggle to identify the correct grievance department, draft an effective complaint, follow up consistently, or escalate when there is no response.",
-    "Formal legal action for a relatively small dispute can be costly and disproportionate.",
-    "Amicus is built to bridge that gap with structured communication, escalation touchpoints, and mediation support.",
-    "We act as a facilitator, not a guarantor of outcomes, and do not represent that any particular result is assured.",
-  ];
+  const { t } = useTranslation("landing");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="min-h-screen w-full pb-20 sm:pb-0">
-      {/* Header */}
-      <header className="w-full px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="flex items-center gap-2">
-          <BrandLogo size="md" />
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher />
-          {/* Desktop only */}
-          <a
-            href="/privacy-policy.html"
-            className="hidden sm:inline text-sm text-muted-foreground hover:text-foreground hover:underline"
-          >
-            Privacy Policy
-          </a>
-          <Button variant="ghost" size="sm" className="hidden sm:inline-flex" asChild>
-            <Link to="/login">{t('header.login')}</Link>
-          </Button>
-          <Button size="sm" onClick={() => navigate("/login")}>
-            {t('header.get_started')}
-          </Button>
-        </div>
-      </header>
+    <div className="font-sans text-[#1a1a1a] bg-[#f9f9f7] antialiased">
 
-      {/* Hero Section */}
-      <section className="w-full px-5 sm:px-6 py-10 lg:py-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
-            {/* Left - Text */}
-            <div className="flex-1 text-center lg:text-left">
-              <Badge className="mb-4 bg-primary/10 text-primary hover:bg-primary/10">
-                <Sparkles className="h-3 w-3 mr-1" />
-                {t('hero.badge')}
-              </Badge>
-              <h1 className="text-3xl lg:text-5xl font-bold text-foreground mb-4 leading-tight">
-                {t('hero.title')}
-              </h1>
-              <p className="text-muted-foreground text-base lg:text-lg mb-6 max-w-md mx-auto lg:mx-0">
-                {t('hero.subtitle')}
-              </p>
+      {/* ── DARK HERO SECTION ── */}
+      <div className="bg-[#0b1f17] text-white/85 relative overflow-hidden">
+        {/* radial glow */}
+        <div className="absolute inset-0 pointer-events-none [background:radial-gradient(ellipse_800px_600px_at_75%_20%,rgba(59,170,115,0.10),transparent_60%)]" />
 
-              {/* Mobile social proof — shown only on mobile */}
-              <div className="flex justify-center gap-5 mb-6 sm:hidden">
-                {stats.map((stat) => (
-                  <div key={stat.label} className="text-center">
-                    <p className="text-xl font-bold text-primary">{stat.value}</p>
-                    <p className="text-xs text-muted-foreground leading-tight">{stat.label}</p>
-                  </div>
-                ))}
-              </div>
+        {/* NAV */}
+        <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#0b1f17]">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 flex items-center justify-between h-[68px]">
+            <BrandLogo size="lg" inverted />
 
-              <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
-                <Button size="lg" className="h-12 px-8" onClick={() => navigate("/login")}>
-                  {t('hero.start_claim')}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-                <Button size="lg" variant="outline" className="h-12 px-8 hidden sm:inline-flex" onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}>
-                  {t('hero.how_works')}
-                </Button>
-              </div>
+            {/* desktop links */}
+            <div className="hidden md:flex gap-6 lg:gap-8 text-sm text-white/60">
+              {(["#how", "#features", "#faq"] as const).map((href, i) => {
+                const labels = [t("nav.how_it_works"), t("nav.capabilities"), t("nav.faq")];
+                return (
+                  <a key={href} href={href} className="text-white/60 hover:text-white transition-colors no-underline">
+                    {labels[i]}
+                  </a>
+                );
+              })}
             </div>
 
-            {/* Right - Visual (desktop only) */}
-            <div className="hidden lg:block flex-1 w-full max-w-md lg:max-w-none">
-              <div className="relative">
-                <div className="bg-gradient-to-br from-primary to-primary/60 rounded-3xl p-8 lg:p-12">
-                  <div className="bg-white/10 backdrop-blur rounded-2xl p-6 text-white">
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                        <CheckCircle2 className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="font-semibold">{t('hero.claim_approved')}</p>
-                        <p className="text-sm text-white/70">{t('hero.amount_recovered', { amount: '2,50,000' })}</p>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-2 bg-white/20 rounded-full w-full" />
-                      <div className="h-2 bg-white/20 rounded-full w-3/4" />
-                      <div className="h-2 bg-white/20 rounded-full w-1/2" />
-                    </div>
-                  </div>
-                </div>
-                {/* Floating stats */}
-                <div className="absolute -bottom-4 -left-4 bg-white rounded-xl shadow-lg p-4">
-                  <div className="flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-green-500" />
-                    <div>
-                      <p className="font-semibold text-sm">{t('hero.avg_resolution')}</p>
-                      <p className="text-xs text-muted-foreground">{t('hero.resolution_time')}</p>
-                    </div>
-                  </div>
+            {/* desktop actions */}
+            <div className="hidden md:flex items-center gap-4 text-sm">
+              <LanguageSwitcher variant="compact" />
+              <Link to="/login" className="text-white/60 hover:text-white no-underline transition-colors">{t("nav.login")}</Link>
+              <button onClick={() => navigate("/login")}
+                className="bg-[#3baa73] text-white rounded-lg px-4 py-2.5 text-sm font-semibold cursor-pointer inline-flex items-center gap-2 hover:bg-[#2d8f5e] transition-colors">
+                {t("nav.start_claim")} <ArrowRight size={13} />
+              </button>
+            </div>
+
+            {/* mobile hamburger */}
+            <button className="md:hidden p-2 text-white" onClick={() => setMobileOpen(v => !v)}>
+              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+
+          {/* mobile menu */}
+          {mobileOpen && (
+            <div className="md:hidden bg-[#0f2a1e] border-t border-white/10 px-5 py-4 flex flex-col gap-4">
+              {(["#how", "#features", "#faq"] as const).map((href, i) => {
+                const labels = [t("nav.how_it_works"), t("nav.capabilities"), t("nav.faq")];
+                return (
+                  <a key={href} href={href} onClick={() => setMobileOpen(false)}
+                    className="text-white/70 hover:text-white text-sm no-underline py-1 transition-colors">
+                    {labels[i]}
+                  </a>
+                );
+              })}
+              <div className="flex items-center gap-3 pt-2 border-t border-white/10">
+                <LanguageSwitcher variant="compact" />
+                <Link to="/login" className="text-sm text-white/60 hover:text-white no-underline">{t("nav.login")}</Link>
+                <button onClick={() => navigate("/login")}
+                  className="ml-auto bg-[#3baa73] text-white rounded-lg px-4 py-2 text-sm font-semibold inline-flex items-center gap-2">
+                  {t("nav.start_claim")} <ArrowRight size={13} />
+                </button>
+              </div>
+            </div>
+          )}
+        </nav>
+
+        {/* HERO */}
+        <header className="pt-16 pb-12 md:pt-24 md:pb-16 lg:pt-[120px] lg:pb-20 relative">
+          <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+            {/* badge row */}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-10 lg:mb-16 font-mono text-[11px] tracking-[0.14em] uppercase text-white/45">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/16 text-white bg-white/4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#3baa73] shadow-[0_0_0_4px_rgba(59,170,115,0.18)] inline-block flex-shrink-0" />
+                {t("hero.badge")}
+              </span>
+              <span className="hidden sm:block">{t("hero.badge_sub")}</span>
+            </div>
+
+            <h1 className="text-[clamp(48px,9vw,120px)] leading-[0.96] tracking-[-0.045em] font-bold mb-6 text-white max-w-[1100px]">
+              {t("hero.title_line1")} <Ai hero>{t("hero.title_no")}</Ai><br />
+              {t("hero.title_line2")} <Ai hero>{t("hero.title_grievance")}</Ai>
+            </h1>
+
+            <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8 lg:gap-16 items-end pt-8 lg:pt-12 border-t border-white/10">
+              <p className="text-base md:text-lg lg:text-xl leading-relaxed text-white/85 font-light max-w-[560px]">
+                {t("hero.subtitle")}
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center sm:justify-end">
+                <span className="text-white/45 font-mono text-[11px] tracking-[0.12em] uppercase sm:mr-2">{t("hero.free_draft")}</span>
+                <div className="flex gap-3">
+                  <button onClick={() => navigate("/login")}
+                    className="bg-transparent text-white border border-white/25 rounded-lg px-4 py-2.5 text-sm font-medium cursor-pointer hover:bg-white/8 transition-colors">
+                    {t("hero.watch_demo")}
+                  </button>
+                  <button onClick={() => navigate("/login")}
+                    className="bg-white text-[#0b1f17] rounded-lg px-4 py-2.5 text-sm font-semibold cursor-pointer inline-flex items-center gap-2 hover:bg-white/90 transition-colors">
+                    {t("nav.start_claim")} <ArrowRight size={13} />
+                  </button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </header>
 
-      {/* Stats Bar — desktop only (mobile gets inline version in hero) */}
-      <section className="hidden sm:block w-full px-6 py-8 bg-muted/50">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex flex-wrap justify-center gap-8 lg:gap-16">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="text-2xl lg:text-3xl font-bold text-primary">{stat.value}</p>
-                <p className="text-sm text-muted-foreground">{stat.label}</p>
-              </div>
+        {/* INSURER LOGOS ROW */}
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 py-6 lg:py-9 border-t border-white/8 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-10 font-mono text-[11px] tracking-[0.14em] uppercase text-white/45">
+          <span className="text-white/90 whitespace-nowrap">{t("insurers.label")}</span>
+          <div className="flex flex-wrap gap-4 sm:gap-8 lg:gap-12">
+            {["STAR HEALTH", "HDFC ERGO", "NIVA BUPA", "ICICI LOMBARD", "CARE", "TATA AIG"].map(n => (
+              <span key={n} className="opacity-65">{n}</span>
             ))}
           </div>
         </div>
-      </section>
-
-      {/* Services Grid */}
-      <section className="w-full px-6 py-12 lg:py-16">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-sm font-semibold tracking-[0.24em] uppercase text-primary mb-3">Our Services</p>
-            <h2 className="text-2xl lg:text-3xl font-bold mb-2">{t('services.title')}</h2>
-            <p className="text-muted-foreground max-w-3xl mx-auto">{t('services.subtitle')}</p>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-            {services.map((service) => (
-              <Card 
-                key={service.title} 
-                className="group cursor-pointer hover:shadow-md transition-all border-2 hover:border-primary/20"
-              >
-                <CardContent className="p-5 text-center">
-                  <div className={`w-12 h-12 mx-auto rounded-xl ${service.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
-                    <service.icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="font-semibold text-sm mb-1">{service.title}</h3>
-                  <p className="text-xs text-muted-foreground">{service.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="border-2 bg-white">
-              <CardContent className="p-6">
-                <p className="text-sm font-semibold text-primary mb-3">How we help</p>
-                <div className="space-y-3">
-                  {servicePoints.map((point) => (
-                    <div key={point} className="flex gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0 mt-0.5" />
-                      <p className="text-sm leading-6 text-muted-foreground">{point}</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border-2 bg-gradient-to-br from-slate-50 to-white">
-              <CardContent className="p-6">
-                <p className="text-sm font-semibold text-primary mb-3">Our Experience</p>
-                <p className="text-sm leading-6 text-muted-foreground">
-                  Across insurance and consumer matters, our team has assisted with the resolution of disputes since
-                  2008, drawing on more than a decade and a half of domain experience.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section id="how-it-works" className="w-full px-6 py-12 lg:py-16 bg-muted/30">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl lg:text-3xl font-bold mb-2">{t('how_it_works.title')}</h2>
-            <p className="text-muted-foreground">{t('how_it_works.subtitle')}</p>
-          </div>
-          <div className="flex flex-col lg:flex-row gap-6">
-            {[
-              { step: "1", title: t('how_it_works.step1.title'), desc: t('how_it_works.step1.description') },
-              { step: "2", title: t('how_it_works.step2.title'), desc: t('how_it_works.step2.description') },
-              { step: "3", title: t('how_it_works.step3.title'), desc: t('how_it_works.step3.description') },
-            ].map((item, index) => (
-              <div key={item.step} className="flex-1 relative">
-                <div className="bg-white rounded-2xl p-6 border-2 border-transparent hover:border-primary/20 transition-colors">
-                  <div className="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold mb-4">
-                    {item.step}
-                  </div>
-                  <h3 className="font-semibold mb-1">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.desc}</p>
-                </div>
-                {index < 2 && (
-                  <ArrowRight className="hidden lg:block absolute top-1/2 -right-3 text-muted-foreground/30 h-6 w-6" />
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Credibility / About */}
-      <section className="w-full px-6 py-12 lg:py-16 bg-white border-y">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-sm font-semibold tracking-[0.24em] uppercase text-primary mb-3">About Amicus</p>
-            <h2 className="text-2xl lg:text-4xl font-bold mb-3">Amicus - Resolving Disputes, Amicably</h2>
-            <p className="text-muted-foreground max-w-3xl mx-auto">
-              Amicus is a single-window platform for resolving insurance and consumer disputes through mediation,
-              at an affordable cost. We help individuals raise, draft, and escalate their grievances to the
-              appropriate authority with clarity and ease.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-            <Card className="xl:col-span-2 border-2 bg-gradient-to-br from-primary/5 to-transparent">
-              <CardContent className="p-6">
-                <p className="text-sm font-semibold text-primary mb-2">Who We Are</p>
-                <p className="text-sm leading-6 text-muted-foreground">
-                  Amicus is a product of Claimchase Services Pvt. Ltd., a company incorporated on 29 February 2017.
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="xl:col-span-3 border-2">
-              <CardContent className="p-6">
-                <p className="text-sm font-semibold text-primary mb-3">Why Choose Amicus</p>
-                <div className="space-y-3 text-sm leading-6 text-muted-foreground">
-                  {reasons.map((reason) => (
-                    <p key={reason}>{reason}</p>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
-      {/* Leadership */}
-      <section className="w-full px-6 py-12 lg:py-16 bg-muted/20">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl lg:text-3xl font-bold mb-2">Leadership</h2>
-            <p className="text-muted-foreground">Experienced professionals guiding the platform and the resolution process.</p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {leadership.map((person) => (
-              <Card key={person.name} className="border-2 bg-white">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between gap-4 mb-3">
-                    <div>
-                      <h3 className="font-semibold text-lg">{person.name}</h3>
-                      <p className="text-sm text-primary font-medium">{person.title}</p>
-                    </div>
-                    <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
-                      {person.name
-                        .split(" ")
-                        .map((part) => part[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </div>
-                  </div>
-                  <p className="text-sm leading-6 text-muted-foreground">{person.description}</p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Domain Experts / Technology Partner */}
-      <section className="w-full px-6 py-12 lg:py-16 bg-white">
-        <div className="max-w-6xl mx-auto grid gap-4 lg:grid-cols-2">
-          <Card className="border-2">
-            <CardContent className="p-6">
-              <p className="text-sm font-semibold text-primary mb-3">Domain Experts</p>
-              <p className="text-sm text-muted-foreground mb-4">
-                Amicus draws on a panel of specialists for expert opinions, including insurance veterans, legal
-                experts, cyber-security experts, and other domain professionals across the legal, medical, and
-                insurance fields.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {domainExperts.map((expertise) => (
-                  <Badge key={expertise} variant="secondary" className="rounded-full px-3 py-1">
-                    {expertise}
-                  </Badge>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-2 bg-gradient-to-br from-primary/5 via-white to-amber-50/40">
-            <CardContent className="p-6">
-              <p className="text-sm font-semibold text-primary mb-3">Technology Partner</p>
-              <p className="text-sm leading-6 text-muted-foreground mb-4">
-                Our platform is built and maintained by Agnomatic LLP, founded by Mr. Rushikesh Pandit together
-                with Mr. Krish and Mr. Harsh Tiwari. The team brings over nine years of experience in digital
-                marketing and in building technology powered by artificial intelligence.
-              </p>
-              <div className="grid grid-cols-3 gap-3 text-center">
-                {[
-                  { value: "9+", label: "Years" },
-                  { value: "AI", label: "Powered" },
-                  { value: "24/7", label: "Platform" },
-                ].map((item) => (
-                  <div key={item.label} className="rounded-2xl bg-white border p-3">
-                    <p className="text-lg font-bold text-foreground">{item.value}</p>
-                    <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{item.label}</p>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
-
-      {/* Privacy & Data Use Transparency */}
-      <section className="w-full px-6 py-10 bg-white border-y">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-xl lg:text-2xl font-bold mb-3">How we use Google data</h2>
-          <p className="text-sm lg:text-base text-muted-foreground mb-4">
-            AmicusClaims connects to your Gmail only after you authorize access. We use Gmail to send
-            case-related emails on your behalf so your case dashboard can track communication status.
-          </p>
-          <p className="text-sm lg:text-base text-muted-foreground">
-            We do not use Google user data for advertising or sale.
-            &nbsp;
-            <a href="https://amicusclaims.ai/privacy-policy.html" className="text-primary hover:underline">Privacy Policy</a>
-            &nbsp;|&nbsp;
-            <a href="https://amicusclaims.ai/terms.html" className="text-primary hover:underline">Terms &amp; Conditions</a>
-          </p>
-        </div>
-      </section>
-
-      {/* AI Transparency */}
-      <section id="ai-transparency" className="w-full px-6 py-10 bg-muted/20 border-b">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <h2 className="text-xl lg:text-2xl font-bold">AI Transparency</h2>
-          </div>
-          <p className="text-sm lg:text-base text-muted-foreground mb-4">
-            AmicusClaims uses AI-powered services to help you draft insurance grievance letters and consumer
-            complaints. These features are powered by third-party large language model providers, including
-            <strong> OpenAI</strong> and <strong>Google Gemini</strong>, depending on the task.
-          </p>
-          <p className="text-sm lg:text-base text-muted-foreground">
-            AI-generated content is provided as a draft for your review. You remain in full control — nothing
-            is submitted on your behalf without your explicit confirmation. AI services do not have access to
-            your Gmail account or personal documents.
-          </p>
-        </div>
-      </section>
-
-      {/* Important Notice */}
-      <section className="w-full px-6 py-10 bg-white border-b">
-        <div className="max-w-4xl mx-auto">
-          <div className="rounded-2xl border-2 border-amber-200 bg-amber-50/70 p-6">
-            <p className="text-sm font-semibold text-amber-900 mb-2">Important Notice</p>
-            <p className="text-sm lg:text-base text-amber-900/90 leading-6">
-              Amicus and Claimchase Services Pvt. Ltd. provide facilitation and drafting assistance for dispute
-              resolution through mediation. We are not a law firm, and our services do not constitute legal advice
-              or legal representation. We do not guarantee any specific outcome. For matters requiring legal
-              counsel, please consult a qualified advocate.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="w-full px-6 py-16 lg:py-20">
-        <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-2xl lg:text-3xl font-bold mb-4">{t('cta.title')}</h2>
-          <p className="text-muted-foreground mb-8">{t('cta.subtitle')}</p>
-          <Button size="lg" className="h-12 px-10" onClick={() => navigate("/login")}>
-            {t('cta.get_started')}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
-      </section>
-
-      {/* Mobile sticky bottom CTA */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border px-4 py-3 flex gap-3">
-        <Button variant="outline" className="flex-1 h-11" asChild>
-          <Link to="/login">{t('header.login')}</Link>
-        </Button>
-        <Button className="flex-1 h-11" onClick={() => navigate("/login")}>
-          {t('hero.start_claim')}
-          <ArrowRight className="ml-2 h-4 w-4" />
-        </Button>
       </div>
 
-      {/* Footer */}
-      <footer className="w-full px-6 py-8 border-t bg-muted/30 pb-24 sm:pb-8">
-        <div className="max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <BrandLogo size="sm" />
-            <span className="text-muted-foreground text-sm">{t('footer.tagline')}</span>
+      {/* ── PRODUCT MOCKUP ── */}
+      <section className="pb-16 md:pb-24">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10 -mt-10 relative z-[2]">
+          <div className="bg-[#0f2a1e] border border-white/10 rounded-[18px] p-3 shadow-[0_60px_120px_-40px_rgba(0,0,0,0.5)] overflow-hidden">
+            {/* browser chrome */}
+            <div className="flex items-center justify-between px-2 pb-3 pt-1.5">
+              <div className="flex gap-1.5">
+                {[0, 1, 2].map(i => <span key={i} className="w-2.5 h-2.5 rounded-full bg-white/16 inline-block" />)}
+              </div>
+              <span className="font-mono text-[11px] text-white/45 tracking-[0.06em] hidden sm:block">app.amicusclaims.ai / claims / 2148</span>
+              <div className="w-10" />
+            </div>
+
+            {/* mock UI — 3-col on lg, 1-col on mobile */}
+            <div className="bg-white text-[#1a1a1a] rounded-[10px] overflow-hidden grid grid-cols-1 lg:grid-cols-[200px_1fr_280px] min-h-[300px] lg:min-h-[480px]">
+              {/* sidebar — hidden on mobile */}
+              <div className="hidden lg:block bg-[#f2f2ef] p-4 border-r border-[#ebebea] text-[13px]">
+                <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#8a8a80] mx-2 mb-2 font-semibold">{t("mockup.my_claims")}</div>
+                {(t("mockup.sidebar_items", { returnObjects: true }) as string[]).map((label, idx) => (
+                  <div key={label} className={`px-2.5 py-2 rounded-md flex justify-between items-center mb-0.5 text-xs
+                    ${idx === 0 ? "bg-white text-[#1a1a1a] shadow-sm" : "text-[#4a4a4a]"}`}>
+                    <span className="truncate">{label}</span>
+                    {idx === 0 && <span className="ml-1 bg-[#e6f4ed] text-[#1b6b47] text-[10px] px-1.5 py-0.5 rounded font-mono font-semibold whitespace-nowrap">{t("mockup.status_draft")}</span>}
+                  </div>
+                ))}
+                <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#8a8a80] mx-2 mt-4 mb-2 font-semibold">{t("mockup.workspace")}</div>
+                {["Documents", "Messages", "Panel experts", "Settings"].map(i => (
+                  <div key={i} className="px-2.5 py-2 text-[#4a4a4a] text-xs mb-0.5">{i}</div>
+                ))}
+              </div>
+
+              {/* main panel */}
+              <div className="p-5 lg:p-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div className="font-mono text-[11px] text-[#8a8a80] tracking-[0.08em] uppercase">Health · Star Health · STAR-FHO-1182</div>
+                    <h3 className="text-lg lg:text-[26px] tracking-tight font-semibold mt-0.5">Cataract surgery — pre-auth denied</h3>
+                  </div>
+                  <button className="bg-[#0b1f17] text-white rounded-lg px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto whitespace-nowrap">
+                    {t("mockup.send_to_insurer")} <ArrowRight size={12} />
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {([
+                    [t("mockup.status_draft"), "bg-[#e6f4ed] text-[#1b6b47]"],
+                    [t("mockup.status_doctor"), "bg-[#f2f2ef] text-[#4a4a4a]"],
+                    [t("mockup.status_awaiting"), "bg-[#FBE5C7] text-[#8A4A1A]"],
+                  ] as [string, string][]).map(([l, cls]) => (
+                    <span key={l} className={`${cls} px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold`}>{l}</span>
+                  ))}
+                </div>
+                <div className="bg-[#f2f2ef] border border-[#ebebea] rounded-lg p-4 text-[13px] text-[#4a4a4a] leading-relaxed max-h-[240px] lg:max-h-[300px] overflow-hidden relative">
+                  <p className="mb-2"><strong>To · The Grievance Redressal Officer, Star Health and Allied Insurance Co. Ltd.</strong></p>
+                  <p className="mb-2">Sub: Formal grievance regarding wrongful denial of pre-authorisation, policy no. STAR-FHO-1182, claim ref. STAR-RJ-441923.</p>
+                  <p className="mb-2">On 12 May 2026, your office issued a rejection of pre-authorisation for a medically necessary phacoemulsification procedure scheduled at Apollo Hospital, Bengaluru.</p>
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#f2f2ef]" />
+                </div>
+              </div>
+
+              {/* right panel — hidden on mobile */}
+              <div className="hidden lg:block p-6 border-l border-[#ebebea] bg-[#f2f2ef] text-[13px]">
+                <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#8a8a80] font-semibold mb-3.5">{t("mockup.panel_review")}</div>
+                {[
+                  { name: "Dr. Ramya Menon", role: "PANEL · OPHTHALMOLOGY", note: "Clinically indicated, not elective. Attach BCVA chart from OP notes p.3.", grad: "linear-gradient(135deg,#c5d5cc,#7b9a8b)" },
+                  { name: "Adv. Pranav Sharma", role: "PANEL · INSURANCE LAW", note: "Cite Clause 4.3 + IRDAI circular 2020/HLT/12.", grad: "linear-gradient(135deg,#c5d5cc,#7b9a8b)" },
+                  { name: "Auto-checks", role: "PLATFORM", note: "3 of 4 cited clauses verified. 1 missing reference flagged.", grad: "linear-gradient(135deg,#b6d7c6,#3baa73)" },
+                ].map(ev => (
+                  <div key={ev.name} className="flex gap-2.5 py-2.5 border-t border-[#ebebea]">
+                    <div className="w-7 h-7 rounded-full flex-shrink-0" style={{ background: ev.grad }} />
+                    <div>
+                      <div className="font-semibold text-[13px]">{ev.name}</div>
+                      <div className="font-mono text-[10px] tracking-[0.06em] text-[#8a8a80] uppercase">{ev.role}</div>
+                      <div className="mt-1.5 text-[#4a4a4a] text-xs leading-relaxed">{ev.note}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <a href="https://amicusclaims.ai/privacy-policy.html" className="hover:underline hover:text-foreground transition-colors">
-              Privacy Policy
-            </a>
-            <a href="https://amicusclaims.ai/terms.html" className="hover:underline hover:text-foreground transition-colors">
-              Terms &amp; Conditions
-            </a>
-            <a href="#ai-transparency" className="hover:underline hover:text-foreground transition-colors">
-              AI Transparency
-            </a>
+        </div>
+      </section>
+
+      {/* ── STATS ── */}
+      <section className="py-16 md:py-24 lg:py-[120px] border-b border-[#e0e0da]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 lg:mb-14">
+            <div>
+              <Eyebrow>{t("stats.eyebrow")}</Eyebrow>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl tracking-[-0.025em] leading-[1.05] mt-2.5 max-w-[600px] font-bold">
+                {t("stats.h2_line1")} <Ai>{t("stats.h2_accent")}</Ai>
+              </h2>
+            </div>
+            <p className="text-[#8a8a80] max-w-[360px] font-mono text-[11px] tracking-[0.06em] uppercase leading-[1.7] lg:text-right">
+              {t("stats.footnote")}
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t('footer.copyright')}
-          </p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#e0e0da]">
+            {(["structured", "pursuit", "response", "rating"] as const).map((key, i) => (
+              <div key={key} className={`pt-8 pb-2 pr-4 lg:pr-7 ${i < 3 ? "border-r border-[#ebebea]" : ""} ${i > 0 ? "pl-4 lg:pl-7" : ""}`}>
+                <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#8a8a80]">{t(`stats.items.${key}.label`)}</div>
+                <div className="text-5xl md:text-6xl lg:text-[72px] leading-none tracking-[-0.035em] font-bold my-3">
+                  {t(`stats.items.${key}.num`)}<Ai>{t(`stats.items.${key}.unit`)}</Ai>
+                </div>
+                <div className="text-[#4a4a4a] text-sm">{t(`stats.items.${key}.desc`)}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section id="how" className="py-16 md:py-24 lg:py-[120px] bg-[#f2f2ef]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <SectionHeader
+            eyebrow={t("how.eyebrow")}
+            h2={t("how.h2_line1")}
+            accent={t("how.h2_accent")}
+            desc={t("how.desc")}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5">
+            {(["intake", "draft", "escalate"] as const).map((step, idx) => (
+              <div key={step} className="bg-white border border-[#e0e0da] rounded-[18px] p-6 lg:p-8 min-h-[280px] lg:min-h-[340px] flex flex-col relative overflow-hidden">
+                <div className="absolute right-3.5 -top-2 italic text-[120px] text-[#1b6b47]/10 leading-none select-none font-bold">0{idx + 1}</div>
+                <div className="font-mono text-[11px] tracking-[0.16em] text-[#1b6b47] uppercase mb-5 font-semibold">{t(`how.steps.${step}.num`)}</div>
+                <h3 className="text-2xl lg:text-[30px] tracking-[-0.025em] leading-[1.05] mb-3 font-bold">
+                  {t(`how.steps.${step}.h3_line`)} <Ai>{t(`how.steps.${step}.h3_accent`)}</Ai>
+                </h3>
+                <p className="text-[#4a4a4a] text-sm lg:text-[15px] mb-5">{t(`how.steps.${step}.p`)}</p>
+                <div className="mt-auto border-t border-[#ebebea] pt-3.5 flex justify-between font-mono text-[11px] tracking-[0.06em] text-[#8a8a80]">
+                  <span>{t(`how.steps.${step}.m1`)}</span><span>{t(`how.steps.${step}.m2`)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CAPABILITIES ── */}
+      <section id="features" className="py-16 md:py-24 lg:py-[120px] bg-[#f9f9f7]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <SectionHeader
+            eyebrow={t("capabilities.eyebrow")}
+            h2={t("capabilities.h2_line1")}
+            accent={t("capabilities.h2_accent")}
+            desc={t("capabilities.desc")}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#e0e0da] border border-[#e0e0da] rounded-2xl overflow-hidden">
+            {(["drafting", "doctor", "advocate", "vault", "deadlines", "ombudsman"] as const).map(key => (
+              <div key={key} className="bg-[#f9f9f7] p-6 lg:p-8 min-h-[200px] lg:min-h-[240px] flex flex-col">
+                <div className="w-9 h-9 rounded-[10px] bg-[#f2f2ef] grid place-items-center text-[#1b6b47] text-base mb-5 border border-[#ebebea] flex-shrink-0">
+                  {t(`capabilities.items.${key}.ic`)}
+                </div>
+                <h4 className="text-lg lg:text-xl font-semibold tracking-[-0.01em] mb-2">{t(`capabilities.items.${key}.h`)}</h4>
+                <p className="text-[#4a4a4a] text-sm leading-relaxed">{t(`capabilities.items.${key}.p`)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── COMPARE ── */}
+      <section className="py-16 md:py-24 lg:py-[120px] bg-[#f2f2ef]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <SectionHeader
+            eyebrow={t("compare.eyebrow")}
+            h2={t("compare.h2_line1")}
+            accent={t("compare.h2_accent")}
+            desc={t("compare.desc")}
+          />
+          <div className="border border-[#e0e0da] rounded-[18px] overflow-hidden bg-white overflow-x-auto">
+            <table className="w-full border-collapse text-sm min-w-[600px]">
+              <thead>
+                <tr>
+                  <th className="px-4 md:px-6 py-4 text-left font-mono text-[11px] tracking-[0.14em] uppercase text-[#8a8a80] font-semibold border-b border-[#e0e0da] bg-[#f2f2ef] w-[22%]">&nbsp;</th>
+                  <th className="px-4 md:px-6 py-4 text-left font-mono text-[11px] tracking-[0.14em] uppercase text-[#8a8a80] font-semibold border-b border-[#e0e0da] bg-[#f2f2ef]">{t("compare.col_diy")}</th>
+                  <th className="px-4 md:px-6 py-4 text-left font-mono text-[11px] tracking-[0.14em] uppercase text-[#8a8a80] font-semibold border-b border-[#e0e0da] bg-[#f2f2ef]">{t("compare.col_lawyer")}</th>
+                  <th className="px-4 md:px-6 py-4 text-left font-mono text-[11px] tracking-[0.14em] uppercase text-white font-semibold border-b border-[#e0e0da] bg-[#0b1f17]">{t("compare.col_amicus")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(["time", "cost", "medical", "legal", "ombudsman", "audit", "guarantee"] as const).map(key => (
+                  <tr key={key}>
+                    <td className="px-4 md:px-6 py-4 text-[#8a8a80] font-mono text-xs tracking-[0.04em] uppercase border-b border-[#ebebea]">{t(`compare.rows.${key}.feat`)}</td>
+                    <td className="px-4 md:px-6 py-4 border-b border-[#ebebea]">{t(`compare.rows.${key}.diy`)}</td>
+                    <td className="px-4 md:px-6 py-4 border-b border-[#ebebea]">{t(`compare.rows.${key}.lawyer`)}</td>
+                    <td className="px-4 md:px-6 py-4 border-b border-[#ebebea] bg-[#3baa73]/[0.06]">
+                      {key !== "guarantee"
+                        ? <><span className="text-[#3baa73]">●</span> <strong className="text-[#1b6b47]">{t(`compare.rows.${key}.us`)}</strong></>
+                        : <strong className="text-[#1b6b47]">{t(`compare.rows.${key}.us`)}</strong>
+                      }
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      {/* ── TESTIMONIALS ── */}
+      <section className="py-16 md:py-24 lg:py-[120px] bg-[#f9f9f7]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <SectionHeader
+            eyebrow={t("testimonials.eyebrow")}
+            h2={t("testimonials.h2_line1")}
+            accent={t("testimonials.h2_accent")}
+            desc={t("testimonials.desc")}
+          />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5">
+            {(["anita", "rohit", "priya"] as const).map((key, idx) => (
+              <div key={key} className={`rounded-[18px] p-6 lg:p-8 flex flex-col gap-5 min-h-[240px] lg:min-h-[280px]
+                ${idx === 0 ? "bg-[#0b1f17] text-white border border-[#0b1f17]" : "bg-[#f2f2ef] text-[#1a1a1a] border border-[#e0e0da]"}`}>
+                <p className={`text-base lg:text-lg leading-[1.4] tracking-[-0.005em] ${idx === 0 ? "text-white" : "text-[#1a1a1a]"}`}>
+                  {t(`testimonials.items.${key}.q`)}
+                </p>
+                <div className="flex items-center gap-3 mt-auto">
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#cfd9d3] to-[#9fb3a8] flex-shrink-0" />
+                  <div>
+                    <div className="text-sm font-semibold">{t(`testimonials.items.${key}.name`)}</div>
+                    <div className={`text-xs font-mono tracking-[0.04em] ${idx === 0 ? "text-white/45" : "text-[#8a8a80]"}`}>
+                      {t(`testimonials.items.${key}.role`)}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ── */}
+      <section id="faq" className="py-16 md:py-24 lg:py-[120px] bg-[#f9f9f7]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-10 lg:gap-16">
+            <div>
+              <Eyebrow>{t("faq.eyebrow")}</Eyebrow>
+              <h2 className="text-3xl md:text-4xl lg:text-[56px] tracking-[-0.03em] leading-[1.02] mt-3 mb-6 font-bold">
+                {t("faq.h2_line1")} <Ai>{t("faq.h2_accent")}</Ai>
+              </h2>
+              <p className="text-[#4a4a4a] text-base max-w-[380px]">
+                {t("faq.contact_text")} <strong className="text-[#1a1a1a]">hello@amicusclaims.ai</strong>
+              </p>
+            </div>
+            <div className="border-t border-[#e0e0da]">
+              {(["q1", "q2", "q3", "q4", "q5", "q6"] as const).map(key => (
+                <details key={key} className="border-b border-[#e0e0da] py-5 lg:py-6 group">
+                  <summary className="flex justify-between items-center cursor-pointer text-base lg:text-xl tracking-[-0.01em] font-semibold gap-6 list-none">
+                    {t(`faq.items.${key}.q`)}
+                    <span className="font-mono text-lg lg:text-xl text-[#1b6b47] flex-shrink-0">+</span>
+                  </summary>
+                  <p className="mt-3.5 text-[#4a4a4a] text-sm lg:text-[15px] max-w-[780px] leading-relaxed">{t(`faq.items.${key}.a`)}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── LEADERSHIP & ABOUT ── */}
+      <section className="py-16 md:py-24 lg:py-[120px] bg-[#f2f2ef]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="mb-10 lg:mb-16">
+            <Eyebrow>{t("about.eyebrow")}</Eyebrow>
+            <h2 className="text-3xl md:text-4xl lg:text-[56px] tracking-[-0.03em] leading-[1.02] mt-3 font-bold">
+              {t("about.h2_line1")} <Ai>{t("about.h2_accent")}</Ai>
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5 mb-4 lg:mb-5">
+            {(["hemant", "sagar"] as const).map(key => (
+              <div key={key} className="bg-white border border-[#e0e0da] rounded-[18px] p-6 lg:p-8">
+                <div className="flex items-start justify-between gap-4 mb-3">
+                  <div>
+                    <div className="text-lg lg:text-xl font-bold">{t(`about.people.${key}.name`)}</div>
+                    <div className="text-[13px] text-[#1b6b47] font-semibold font-mono tracking-[0.06em] uppercase mt-1">{t(`about.people.${key}.title`)}</div>
+                  </div>
+                  <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-full bg-[#e6f4ed] flex items-center justify-center text-[#1b6b47] font-bold flex-shrink-0 text-sm">
+                    {t(`about.people.${key}.name`).split(" ").map((w: string) => w[0]).slice(0, 2).join("")}
+                  </div>
+                </div>
+                <p className="text-sm leading-[1.65] text-[#4a4a4a]">{t(`about.people.${key}.desc`)}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-5">
+            <div className="bg-white border border-[#e0e0da] rounded-[18px] p-6 lg:p-8">
+              <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#1b6b47] font-semibold mb-4">{t("about.experts_label")}</div>
+              <p className="text-sm text-[#4a4a4a] mb-4 leading-[1.65]">{t("about.experts_desc")}</p>
+              <div className="flex flex-wrap gap-2">
+                {(t("about.tags", { returnObjects: true }) as string[]).map(tag => (
+                  <span key={tag} className="bg-[#f2f2ef] text-[#4a4a4a] px-3 py-1 rounded-full text-xs font-mono font-semibold">{tag}</span>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white border border-[#e0e0da] rounded-[18px] p-6 lg:p-8">
+              <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#1b6b47] font-semibold mb-4">{t("about.tech_label")}</div>
+              <p className="text-sm text-[#4a4a4a] leading-[1.65] mb-5">{t("about.tech_desc")}</p>
+              <div className="grid grid-cols-3 gap-3">
+                {[["9+", "Years"], ["AI", "Powered"], ["24/7", "Platform"]].map(([v, l]) => (
+                  <div key={l} className="rounded-xl bg-[#f2f2ef] border border-[#e0e0da] p-3 text-center">
+                    <div className="text-lg lg:text-xl font-bold">{v}</div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8a8a80]">{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── END CTA ── */}
+      <section className="pb-12 md:pb-16 lg:pb-20 bg-[#f9f9f7]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="bg-[#0b1f17] text-white/85 rounded-2xl lg:rounded-[24px] px-6 py-12 md:px-12 md:py-16 lg:px-20 lg:py-24 relative overflow-hidden">
+            <div className="absolute inset-0 pointer-events-none [background:radial-gradient(ellipse_700px_500px_at_80%_30%,rgba(59,170,115,0.14),transparent_60%)]" />
+            <div className="relative grid grid-cols-1 lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-16 items-end">
+              <div>
+                <Eyebrow light>{t("cta.eyebrow")}</Eyebrow>
+                <h2 className="text-4xl md:text-5xl lg:text-[clamp(48px,6vw,88px)] leading-[0.96] tracking-[-0.04em] mt-4 text-white font-bold">
+                  {t("cta.h2_line1")} <Ai>{t("cta.h2_accent1")}</Ai><br />
+                  {t("cta.h2_line2")} <Ai>{t("cta.h2_accent2")}</Ai>
+                </h2>
+              </div>
+              <div>
+                <p className="text-white/85 mb-6 text-base md:text-[17px] leading-relaxed max-w-[380px] italic">
+                  {t("cta.desc")}
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <button onClick={() => navigate("/login")}
+                    className="bg-white text-[#0b1f17] rounded-lg px-5 py-3 text-sm font-bold cursor-pointer inline-flex items-center gap-2 hover:bg-white/90 transition-colors">
+                    {t("cta.start_claim")} <ArrowRight size={13} />
+                  </button>
+                  <button className="bg-transparent text-white border border-white/25 rounded-lg px-5 py-3 text-sm font-medium cursor-pointer hover:bg-white/8 transition-colors">
+                    {t("cta.read_sample")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── LEGAL / TRANSPARENCY ── */}
+      <section className="py-12 md:py-16 lg:py-20 bg-[#f2f2ef] border-t border-[#e0e0da]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-12">
+            <div>
+              <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#1b6b47] font-semibold mb-3">{t("legal.google_title")}</div>
+              <p className="text-[13px] text-[#4a4a4a] leading-[1.65]">
+                {t("legal.google_body")}{" "}
+                <a href="https://amicusclaims.ai/privacy-policy.html" className="text-[#1b6b47]">{t("legal.privacy_link")}</a>
+              </p>
+            </div>
+            <div>
+              <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#1b6b47] font-semibold mb-3">{t("legal.ai_title")}</div>
+              <p className="text-[13px] text-[#4a4a4a] leading-[1.65]">{t("legal.ai_body")}</p>
+            </div>
+            <div className="bg-[#FBE5C7] rounded-[14px] p-5 lg:p-6">
+              <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#8A4A1A] font-semibold mb-3">{t("legal.notice_title")}</div>
+              <p className="text-[13px] text-[#8A4A1A] leading-[1.65]">{t("legal.notice_body")}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FOOTER ── */}
+      <footer className="bg-[#0b1f17] text-white/45 py-12 md:py-16 lg:py-[60px]">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-10">
+            <div className="col-span-2 md:col-span-1">
+              <BrandLogo size="md" />
+              <p className="text-white/85 text-sm max-w-[300px] leading-relaxed mt-3.5 mb-4">
+                {t("footer.brand_desc")}
+              </p>
+              <span className="font-mono text-[11px] tracking-[0.10em] uppercase text-white/45">{t("footer.contact")}</span>
+            </div>
+            {(["product", "resources", "company", "legal_col"] as const).map(colKey => (
+              <div key={colKey}>
+                <div className="font-mono text-[11px] tracking-[0.14em] uppercase text-white mb-3.5 font-semibold">{t(`footer.cols.${colKey}`)}</div>
+                <ul className="list-none p-0 m-0 flex flex-col gap-2.5 text-sm">
+                  {(t(`footer.links.${colKey}`, { returnObjects: true }) as string[]).map(l => (
+                    <li key={l}><a href="#" className="text-white/45 hover:text-white/75 no-underline transition-colors">{l}</a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10 lg:mt-12 pt-6 border-t border-white/8 flex flex-col sm:flex-row justify-between gap-3 text-xs font-mono tracking-[0.04em]">
+            <span>{t("footer.copyright")}</span>
+            <span className="text-white/35">{t("footer.disclaimer")}</span>
+          </div>
         </div>
       </footer>
+
     </div>
   );
 }

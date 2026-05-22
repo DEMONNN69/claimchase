@@ -34,15 +34,15 @@ const GmailCallback = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <div className="w-full max-w-md bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-3 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] px-4">
+      <div className="w-full max-w-md bg-white border border-[#E4E4E7] rounded-xl p-6 shadow-sm space-y-3 text-center">
         {status === "sending" && <Loader2 className="mx-auto h-10 w-10 text-green-600 animate-spin" />}
         {status === "done" && <MailCheck className="mx-auto h-10 w-10 text-green-600" />}
         {status === "error" && <TriangleAlert className="mx-auto h-10 w-10 text-amber-500" />}
-        <h1 className="text-lg font-semibold text-gray-900">Gmail Authorization</h1>
+        <h1 className="text-lg font-semibold text-[#09090B]">Gmail Authorization</h1>
         <p className="text-sm text-gray-700">{message}</p>
         {status === "error" && (
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#71717A]">
             Close this tab and start the Gmail connection again from Settings.
           </p>
         )}

@@ -57,7 +57,7 @@ export default function ReviewerSettings() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[#FAFAFA]">
       <div className="max-w-2xl mx-auto px-4 py-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -66,8 +66,8 @@ export default function ReviewerSettings() {
         >
           {/* Header */}
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-            <p className="text-slate-500 mt-1">
+            <h1 className="text-2xl font-bold text-[#09090B]">Settings</h1>
+            <p className="text-[#71717A] mt-1">
               Manage your account and preferences
             </p>
           </div>
@@ -103,15 +103,15 @@ export default function ReviewerSettings() {
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A1A1AA]" />
                     <Input
                       id="email"
                       value={user?.email || ""}
                       disabled
-                      className="pl-10 bg-slate-50"
+                      className="pl-10 bg-[#FAFAFA]"
                     />
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#71717A]">
                     Email cannot be changed
                   </p>
                 </div>
@@ -119,7 +119,7 @@ export default function ReviewerSettings() {
                 <div className="space-y-2">
                   <Label htmlFor="phone">Phone Number</Label>
                   <div className="relative">
-                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A1A1AA]" />
                     <Input
                       id="phone"
                       name="phone"

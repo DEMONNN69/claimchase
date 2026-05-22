@@ -37,7 +37,7 @@ const statusConfig: Record<string, { label: string; color: string; icon: any }> 
   contacted: { label: "Contacted", color: "bg-yellow-500", icon: Phone },
   in_progress: { label: "In Progress", color: "bg-green-100", icon: Loader2 },
   resolved: { label: "Resolved", color: "bg-green-500", icon: CheckCircle2 },
-  closed: { label: "Closed", color: "bg-gray-500", icon: XCircle },
+  closed: { label: "Closed", color: "bg-[#FAFAFA]0", icon: XCircle },
   rejected: { label: "Rejected", color: "bg-red-500", icon: XCircle },
 };
 
@@ -68,7 +68,7 @@ export default function DisputesList() {
   return (
     <div className="min-h-screen">
       {/* Mobile Navbar - Only visible on mobile */}
-      <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-40">
+      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center justify-between">
           <BrandLogo size="sm" />
           <div className="flex items-center gap-2">
@@ -92,7 +92,7 @@ export default function DisputesList() {
             <Scale className="h-5 w-5 text-orange-500" />
             Consumer Disputes
           </h1>
-          <p className="text-gray-500 text-sm">
+          <p className="text-[#71717A] text-sm">
             Track your dispute submissions
           </p>
         </div>
@@ -139,10 +139,10 @@ export default function DisputesList() {
               <p className="text-xs text-green-600 dark:text-green-400">Resolved</p>
             </CardContent>
           </Card>
-          <Card className="bg-gray-50 dark:bg-gray-900/20 border-gray-200">
+          <Card className="bg-[#FAFAFA] dark:bg-gray-900/20 border-[#E4E4E7]">
             <CardContent className="p-3 text-center">
               <p className="text-lg font-bold text-gray-700 dark:text-gray-300">{stats.closed}</p>
-              <p className="text-xs text-gray-600 dark:text-gray-400">Closed</p>
+              <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">Closed</p>
             </CardContent>
           </Card>
         </div>
@@ -151,7 +151,7 @@ export default function DisputesList() {
       {/* Filters */}
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#A1A1AA]" />
           <Input
             placeholder="Search..."
             value={searchQuery}
@@ -193,7 +193,7 @@ export default function DisputesList() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xs font-mono text-gray-400">{dispute.dispute_id}</span>
+                        <span className="text-xs font-mono text-[#A1A1AA]">{dispute.dispute_id}</span>
                         <Badge className={cn("text-white text-xs py-0 h-5", status.color)}>
                           {status.label}
                         </Badge>
@@ -201,9 +201,9 @@ export default function DisputesList() {
                       </div>
                       <h3 className="font-medium text-sm line-clamp-1">{dispute.title}</h3>
                     </div>
-                    <div className="text-right text-xs text-gray-400 shrink-0">
+                    <div className="text-right text-xs text-[#A1A1AA] shrink-0">
                       <p>{new Date(dispute.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</p>
-                      {dispute.amount_involved && <p className="font-medium text-gray-600">₹{parseFloat(dispute.amount_involved).toLocaleString()}</p>}
+                      {dispute.amount_involved && <p className="font-medium text-[#71717A]">₹{parseFloat(dispute.amount_involved).toLocaleString()}</p>}
                     </div>
                   </div>
                 </CardContent>
@@ -216,7 +216,7 @@ export default function DisputesList() {
           <CardContent className="py-8 text-center">
             <AlertTriangle className="h-10 w-10 mx-auto text-gray-300 mb-3" />
             <h3 className="font-semibold mb-1">No Disputes Found</h3>
-            <p className="text-gray-500 text-sm mb-4">
+            <p className="text-[#71717A] text-sm mb-4">
               {searchQuery || statusFilter ? "Try adjusting your filters" : "You haven't submitted any disputes yet"}
             </p>
             <Button onClick={() => navigate("/disputes/new")} size="sm">

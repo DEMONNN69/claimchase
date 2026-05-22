@@ -282,14 +282,14 @@ export default function Drafter() {
       case 'life': return 'bg-green-500/10 text-green-600 border-green-200';
       case 'health': return 'bg-green-500/10 text-green-600 border-green-200';
       case 'general': return 'bg-orange-500/10 text-orange-600 border-orange-200';
-      default: return 'bg-gray-500/10 text-gray-600 border-gray-200';
+      default: return 'bg-[#FAFAFA]0/10 text-[#71717A] border-[#E4E4E7]';
     }
   };
 
   return (
     <div className="min-h-screen">
       {/* Mobile Navbar - Only visible on mobile */}
-      <div className="lg:hidden bg-white border-b border-gray-200 px-4 py-3 sticky top-0 z-40">
+      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-4 py-3 sticky top-0 z-40">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate("/cases")}

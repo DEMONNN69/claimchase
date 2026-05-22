@@ -57,7 +57,7 @@ export function ReviewerHeader() {
             </div>
             <div className="hidden sm:block">
               <BrandLogo size="md" />
-              <p className="text-xs text-slate-500">Medical Reviewer Portal</p>
+              <p className="text-xs text-[#71717A]">Medical Reviewer Portal</p>
             </div>
           </div>
 
@@ -73,7 +73,7 @@ export function ReviewerHeader() {
                     "flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors",
                     isActive
                       ? "bg-green-50 text-green-700"
-                      : "text-slate-600 hover:bg-slate-100"
+                      : "text-[#71717A] hover:bg-[#F4F4F5]"
                   )
                 }
               >
@@ -104,7 +104,7 @@ export function ReviewerHeader() {
                     <span className="text-sm font-medium">
                       {user?.full_name || user?.email}
                     </span>
-                    <span className="text-xs text-slate-500">{user?.email}</span>
+                    <span className="text-xs text-[#71717A]">{user?.email}</span>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -151,7 +151,7 @@ export function ReviewerHeader() {
                       "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
                       isActive
                         ? "bg-green-50 text-green-700"
-                        : "text-slate-600 hover:bg-slate-100"
+                        : "text-[#71717A] hover:bg-[#F4F4F5]"
                     )
                   }
                 >
@@ -196,7 +196,7 @@ export function ReviewerBottomNav() {
           className={({ isActive }) =>
             cn(
               "flex flex-col items-center gap-1 py-2 px-6 rounded-lg transition-colors",
-              isActive ? "text-green-600" : "text-slate-400"
+              isActive ? "text-green-600" : "text-[#A1A1AA]"
             )
           }
         >
@@ -210,7 +210,7 @@ export function ReviewerBottomNav() {
           className={({ isActive }) =>
             cn(
               "flex flex-col items-center gap-1 py-2 px-6 rounded-lg transition-colors",
-              isActive ? "text-green-600" : "text-slate-400"
+              isActive ? "text-green-600" : "text-[#A1A1AA]"
             )
           }
         >
@@ -221,7 +221,7 @@ export function ReviewerBottomNav() {
         <button
           onClick={handleLogout}
           aria-label="Logout"
-          className="flex flex-col items-center gap-1 py-2 px-6 rounded-lg text-slate-400 hover:text-red-500 transition-colors"
+          className="flex flex-col items-center gap-1 py-2 px-6 rounded-lg text-[#A1A1AA] hover:text-red-500 transition-colors"
         >
           <LogOut className="h-5 w-5" aria-hidden="true" />
           <span className="text-xs font-medium">Logout</span>

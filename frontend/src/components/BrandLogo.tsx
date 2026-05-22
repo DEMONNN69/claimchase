@@ -17,13 +17,12 @@ export function BrandLogo({ size = "md", inverted = false, className }: BrandLog
 
   if (inverted) {
     return (
-      <div className={cn("inline-flex rounded-xl bg-white backdrop-blur-sm px-3 py-1 border border-white/20", className)}>
-        <img
-          src={logo}
-          alt="AmicusClaims AI"
-          style={{ height: heightMap[size], width: "auto", display: "block" }}
-        />
-      </div>
+      <img
+        src={logo}
+        alt="AmicusClaims AI"
+        className={cn(className)}
+        style={{ height: heightMap[size], width: "auto", display: "inline-block", filter: 'brightness(0) invert(1)', objectFit: 'contain', objectPosition: 'left' }}
+      />
     );
   }
 

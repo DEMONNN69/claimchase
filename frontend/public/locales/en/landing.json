@@ -1,67 +1,356 @@
 {
-  "header": {
-    "login": "Login",
-    "get_started": "Get Started"
+  "nav": {
+    "how_it_works": "How it works",
+    "capabilities": "Capabilities",
+    "faq": "FAQ",
+    "login": "Log in",
+    "start_claim": "Start your claim"
   },
   "hero": {
-    "badge": "AI-Powered Grievance Platform",
-    "title": "Your Claim,\nWe Chase.",
-    "subtitle": "Fight insurance grievances the smart way. Draft, send, and escalate with ease.",
-    "start_claim": "Start Your Claim",
-    "how_works": "How It Works",
-    "claim_approved": "Claim Approved",
-    "amount_recovered": "₹{{amount}} recovered",
-    "avg_resolution": "Avg. Resolution",
-    "resolution_time": "7-14 days"
+    "badge": "AI-Powered Grievance Platform · v2.6",
+    "badge_sub": "Built for India · Health · Auto · Life",
+    "title_line1": "Your insurer said",
+    "title_no": "no.",
+    "title_line2": "We'll write the",
+    "title_grievance": "grievance.",
+    "subtitle": "We structure your case, get it reviewed by real doctors and advocates, and track every deadline — so you can focus on getting better, not fighting paperwork.",
+    "free_draft": "Free first draft · No card needed",
+    "watch_demo": "Watch demo"
+  },
+  "insurers": {
+    "label": "Insurers we handle grievances against"
   },
   "stats": {
-    "claims_resolved": "Claims Resolved",
-    "amount_recovered": "Amount Recovered",
-    "user_rating": "User Rating"
-  },
-  "services": {
-    "title": "Our Services",
-    "subtitle": "End-to-end grievance resolution",
-    "draft_grievance": {
-      "title": "Draft Grievance",
-      "description": "AI-powered email drafting"
-    },
-    "send_track": {
-      "title": "Send & Track",
-      "description": "Auto-send and monitor status"
-    },
-    "ombudsman": {
-      "title": "Ombudsman",
-      "description": "Escalate if unresolved"
-    },
-    "expert_help": {
-      "title": "Expert Help",
-      "description": "Connect with professionals"
+    "eyebrow": "Operating numbers",
+    "h2_line1": "Built on real grievance volume,",
+    "h2_accent": "not promises",
+    "heading_main": "Built on real grievance volume,",
+    "heading_accent": "not promises",
+    "footnote": "Platform activity, 2024–25.\nOutcomes vary by case;\nwe do not promise approvals.",
+    "items": {
+      "structured": {
+        "label": "Grievances structured",
+        "num": "10,000",
+        "unit": "+",
+        "desc": "Across health, auto, life"
+      },
+      "pursuit": {
+        "label": "Currently in pursuit",
+        "num": "₹50",
+        "unit": "Cr",
+        "desc": "Active claim value"
+      },
+      "response": {
+        "label": "Median first response",
+        "num": "7–14",
+        "unit": "",
+        "desc": "Calendar days from insurer"
+      },
+      "rating": {
+        "label": "User satisfaction",
+        "num": "4.8",
+        "unit": "/5",
+        "desc": "Across 2,300+ ratings"
+      }
     }
   },
-  "how_it_works": {
-    "title": "How It Works",
-    "subtitle": "Three simple steps to resolve your claim",
-    "step1": {
-      "title": "Submit Details",
-      "description": "Share your policy and issue details"
-    },
-    "step2": {
-      "title": "AI Drafts Email",
-      "description": "We create a professional grievance"
-    },
-    "step3": {
-      "title": "Track & Escalate",
-      "description": "Monitor progress, escalate if needed"
+  "how": {
+    "eyebrow": "How it works",
+    "h2_line1": "Three steps.",
+    "h2_accent": "No legalese",
+    "heading_main": "Three steps.",
+    "heading_accent": "No legalese",
+    "heading_tail": "required.",
+    "desc": "You answer a few questions. Our AI structures the case. Our doctors and lawyers review the substance. You decide what to send.",
+    "steps": {
+      "intake": {
+        "num": "Step 01 · Intake",
+        "h3_line": "Tell us what",
+        "h3_accent": "happened.",
+        "h_main": "Tell us what",
+        "h_accent": "happened.",
+        "p": "A guided five-minute intake captures policy, rejection, medical history, and the dates that matter. We never make you fight the form.",
+        "m1": "≈ 5 MIN",
+        "m2": "NO LOGIN"
+      },
+      "draft": {
+        "num": "Step 02 · Draft & review",
+        "h3_line": "We build the",
+        "h3_accent": "grievance.",
+        "h_main": "We build the",
+        "h_accent": "grievance.",
+        "p": "AI assembles a complete letter with clause-level citations. A panel doctor reviews the medical reasoning; an advocate reviews the legal language.",
+        "m1": "≈ 24–48 HR",
+        "m2": "EXPERT PANEL"
+      },
+      "escalate": {
+        "num": "Step 03 · Escalate",
+        "h3_line": "We track every",
+        "h3_accent": "move.",
+        "h_main": "We track every",
+        "h_accent": "move.",
+        "p": "From insurer reply to IRDAI Ombudsman, your dashboard shows the next deadline, the next document, and the next move — clearly.",
+        "m1": "ONGOING",
+        "m2": "DEADLINE ALERTS"
+      }
+    }
+  },
+  "capabilities": {
+    "eyebrow": "Capabilities",
+    "h2_line1": "What goes in",
+    "h2_accent": "every",
+    "heading_main": "What goes in",
+    "heading_accent": "every",
+    "heading_tail": "claim file.",
+    "desc": "Six capabilities that move a denial from frustration to a structured, sustainable grievance — designed with senior insurance lawyers and practising doctors.",
+    "items": {
+      "drafting": {
+        "ic": "✦",
+        "h": "AI letter drafting",
+        "p": "Grievance letters in your insurer's required format, with clause-level citations to your policy and records."
+      },
+      "doctor": {
+        "ic": "✚",
+        "h": "Doctor on the file",
+        "p": "Empanelled physicians review every medical claim and add clinical reasoning that turns denials into sustainable appeals."
+      },
+      "advocate": {
+        "ic": "⚖",
+        "h": "Advocate sign-off",
+        "p": "Senior advocates review the legal language and Ombudsman strategy before anything is sent in your name."
+      },
+      "vault": {
+        "ic": "⊞",
+        "h": "Document vault",
+        "p": "Every policy, hospital record, email and insurer reply — indexed, searchable, exportable. One file per claim."
+      },
+      "deadlines": {
+        "ic": "◷",
+        "h": "Deadline tracking",
+        "p": "Insurer 30-day windows, IRDAI 90-day clocks, conciliation calendars — every clock monitored, with alerts."
+      },
+      "ombudsman": {
+        "ic": "◈",
+        "h": "Ombudsman packs",
+        "p": "One-tap submission packs for IRDAI Ombudsman and Consumer Forums — formatted, paginated, indexed."
+      }
+    }
+  },
+  "compare": {
+    "eyebrow": "Honest comparison",
+    "h2_line1": "DIY, lawyer, or",
+    "h2_accent": "Amicus",
+    "heading_main": "DIY, lawyer, or",
+    "heading_accent": "Amicus",
+    "heading_tail": "?",
+    "desc": "We won't tell you to skip a lawyer when you genuinely need one. For most policyholders facing a denial, the maths looks like this.",
+    "col_diy": "DIY · alone",
+    "col_lawyer": "Hiring a lawyer",
+    "col_amicus": "AmicusClaims",
+    "col_us": "AmicusClaims",
+    "rows": {
+      "time": {
+        "feat": "Time to first draft",
+        "diy": "3–10 days of research",
+        "lawyer": "5–14 days, scheduling",
+        "us": "Same day"
+      },
+      "cost": {
+        "feat": "Typical cost",
+        "diy": "Free, but high effort",
+        "lawyer": "₹15,000 – ₹75,000+",
+        "us": "From ₹0 · Free first draft"
+      },
+      "medical": {
+        "feat": "Medical review",
+        "diy": "Self-assessed",
+        "lawyer": "Outsourced when needed",
+        "us": "Empanelled doctors"
+      },
+      "legal": {
+        "feat": "Legal review",
+        "diy": "Forums & templates",
+        "lawyer": "Yes",
+        "us": "Advocate panel"
+      },
+      "ombudsman": {
+        "feat": "Ombudsman prep",
+        "diy": "Manual",
+        "lawyer": "Yes, billable",
+        "us": "Included, structured"
+      },
+      "audit": {
+        "feat": "Audit trail",
+        "diy": "Email folder",
+        "lawyer": "Firm internal",
+        "us": "Per-claim, exportable"
+      },
+      "guarantee": {
+        "feat": "Outcome guarantee",
+        "diy": "None",
+        "lawyer": "None (and ethically can't)",
+        "us": "None — see disclosure"
+      }
+    }
+  },
+  "testimonials": {
+    "eyebrow": "In their words",
+    "h2_line1": "What policyholders",
+    "h2_accent": "say",
+    "heading_main": "What policyholders",
+    "heading_accent": "say",
+    "heading_tail": ".",
+    "desc": "Verified accounts from individuals and brokers using AmicusClaims. Selected for what they say about process, not outcome.",
+    "items": {
+      "anita": {
+        "q": "\"I'd given up after the third rejection. They turned my mess of hospital bills into a 12-page letter the insurer actually engaged with.\"",
+        "name": "Anita Iyer",
+        "role": "POLICYHOLDER · BENGALURU",
+        "n": "Anita Iyer",
+        "r": "POLICYHOLDER · BENGALURU"
+      },
+      "rohit": {
+        "q": "\"The medical review was the difference. A real cardiologist explained why the procedure was indicated — that was missing from my original appeal.\"",
+        "name": "Rohit Banerjee",
+        "role": "POLICYHOLDER · KOLKATA",
+        "n": "Rohit Banerjee",
+        "r": "POLICYHOLDER · KOLKATA"
+      },
+      "priya": {
+        "q": "\"As a broker, I route every disputed claim here. Faster than my retainer lawyer, and the audit trail is genuinely useful at Ombudsman.\"",
+        "name": "Priya Nair",
+        "role": "INSURANCE BROKER · KOCHI",
+        "n": "Priya Nair",
+        "r": "INSURANCE BROKER · KOCHI"
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "Frequently asked",
+    "h2_line1": "Questions,",
+    "h2_accent": "answered",
+    "heading_main": "Questions,",
+    "heading_accent": "answered",
+    "heading_tail": ".",
+    "contact_text": "Specific scenario not covered here? Write to",
+    "contact": "Specific scenario not covered here? Write to",
+    "contact_reply": "and we'll respond within a working day.",
+    "items": {
+      "q1": {
+        "q": "Do you guarantee my claim will be approved?",
+        "a": "No — and you should be wary of anyone who does. Outcomes depend on policy terms, medical evidence, and process. What we promise is structure: a well-drafted, expert-reviewed grievance, every deadline tracked, and a clear path to Ombudsman escalation when warranted."
+      },
+      "q2": {
+        "q": "Are the doctors and lawyers really involved, or is it just AI?",
+        "a": "Every Full Claim is reviewed by an empanelled physician for medical reasoning and an advocate for legal language before any letter is sent in your name. You see the reviewer's name and notes on your file."
+      },
+      "q3": {
+        "q": "Which insurers and claim types do you handle?",
+        "a": "Most Indian health insurers (Star, HDFC Ergo, Niva Bupa, ICICI Lombard, Care, Tata AIG, and others), plus auto and life claim grievances. If your insurer isn't listed, our team confirms before you pay."
+      },
+      "q4": {
+        "q": "How is this different from a complaint on Bima Bharosa?",
+        "a": "Bima Bharosa is a regulator complaint channel. We help you build a strong case before you reach it — so by the time you escalate to IRDAI or the Ombudsman, your file is complete, cited, and reviewed."
+      },
+      "q5": {
+        "q": "What if I've already sent a complaint and it was denied?",
+        "a": "That's where we're most useful. Share the rejection and any prior correspondence; we'll restructure the grievance and prepare the next escalation step."
+      },
+      "q6": {
+        "q": "Is my medical and financial information safe?",
+        "a": "Documents are encrypted at rest and accessible only to you and the reviewers assigned to your file. We never sell data and you can delete your account at any time."
+      }
+    }
+  },
+  "about": {
+    "eyebrow": "About Amicus",
+    "h2_line1": "Resolving disputes,",
+    "h2_accent": "amicably",
+    "heading_main": "Resolving disputes,",
+    "heading_accent": "amicably",
+    "heading_tail": ".",
+    "experts_label": "Domain Experts",
+    "experts_desc": "Amicus draws on a panel of specialists for expert opinions, including insurance veterans, legal experts, cyber-security experts, and other domain professionals.",
+    "tech_label": "Technology Partner",
+    "tech_desc": "Our platform is built and maintained by Agnomatic LLP, founded by Mr. Rushikesh Pandit together with Mr. Krish and Mr. Harsh Tiwari. The team brings over nine years of experience in digital marketing and AI.",
+    "tags": [
+      "Insurance veterans",
+      "Legal experts",
+      "Cyber-security experts",
+      "Medical specialists"
+    ],
+    "people": {
+      "hemant": {
+        "name": "Mr. Hemant R. Sharma",
+        "title": "Founder",
+        "desc": "Over 39 years of service-industry experience, including more than 19 years in insurance dispute resolution. His work spans health insurance claims of cooperative society employees, bank-related insurance disputes, policy wording reviews, and banking grievances including cyber-fraud cases."
+      },
+      "sagar": {
+        "name": "Mr. Sagar Itadkar",
+        "title": "Leadership",
+        "desc": "More than 14 years of experience in the service industry, including over two years with Claimchase Services Pvt. Ltd."
+      }
     }
   },
   "cta": {
-    "title": "Ready to fight for your claim?",
-    "subtitle": "Join thousands who have successfully recovered their insurance claims.",
-    "get_started": "Get Started Free"
+    "eyebrow": "Ready when you are",
+    "h2_line1": "Bring us your",
+    "h2_accent1": "denial.",
+    "h2_line2": "Leave with a",
+    "h2_accent2": "plan.",
+    "heading_line1": "Bring us your",
+    "heading_accent1": "denial.",
+    "heading_line2": "Leave with a",
+    "heading_accent2": "plan.",
+    "desc": "Five-minute intake. Free first draft. No card needed. See what a properly structured grievance looks like — for your case, today.",
+    "start_claim": "Start your claim",
+    "read_sample": "Read a sample"
+  },
+  "legal": {
+    "google_title": "Google Data Use",
+    "google_body": "AmicusClaims connects to your Gmail only after you authorize access. We use Gmail to send case-related emails on your behalf. We do not use Google user data for advertising or sale.",
+    "google_desc": "AmicusClaims connects to your Gmail only after you authorize access. We use Gmail to send case-related emails on your behalf. We do not use Google user data for advertising or sale.",
+    "privacy_link": "Privacy Policy",
+    "google_policy": "Privacy Policy",
+    "ai_title": "AI Transparency",
+    "ai_body": "AmicusClaims uses AI services (OpenAI, Google Gemini) to help draft grievance letters. AI-generated content is a draft for your review — nothing is submitted without your explicit confirmation.",
+    "ai_desc": "AmicusClaims uses AI services (OpenAI, Google Gemini) to help draft grievance letters. AI-generated content is a draft for your review — nothing is submitted without your explicit confirmation.",
+    "notice_title": "Important Notice",
+    "notice_body": "Amicus and Claimchase Services Pvt. Ltd. provide facilitation and drafting assistance for dispute resolution. We are not a law firm and our services do not constitute legal advice. We do not guarantee any specific outcome.",
+    "notice_desc": "Amicus and Claimchase Services Pvt. Ltd. provide facilitation and drafting assistance for dispute resolution. We are not a law firm and our services do not constitute legal advice. We do not guarantee any specific outcome."
   },
   "footer": {
-    "tagline": "360 Solutions",
-    "copyright": "© 2026 AmicusClaims. Not legal advice. Guidance only."
+    "brand_desc": "An AI-powered insurance grievance platform built with doctors and lawyers — for policyholders, brokers and firms across India.",
+    "tagline": "An AI-powered insurance grievance platform built with doctors and lawyers — for policyholders, brokers and firms across India.",
+    "contact": "hello@amicusclaims.ai · Bengaluru, IN",
+    "copyright": "© 2026 AmicusClaims · All rights reserved",
+    "disclaimer": "Not a law firm · We help policyholders structure grievances · Outcomes are not promised",
+    "cols": {
+      "product": "Product",
+      "resources": "Resources",
+      "company": "Company",
+      "legal_col": "Legal",
+      "legal": "Legal"
+    },
+    "links": {
+      "product": ["How it works", "For brokers", "Changelog"],
+      "resources": ["IRDAI guide", "Ombudsman map", "Sample letters", "Blog"],
+      "company": ["About", "Panel", "Careers", "Press"],
+      "legal_col": ["Privacy", "Terms", "Disclosure", "Security"]
+    }
+  },
+  "mockup": {
+    "my_claims": "My claims",
+    "workspace": "Workspace",
+    "panel_review": "Panel review",
+    "send_to_insurer": "Send to insurer",
+    "sidebar_items": [
+      "Cataract surgery — pre-auth denied",
+      "Hospitalisation — room rent dispute",
+      "Day-care procedure — rejected"
+    ],
+    "status_draft": "Draft v.3 ready",
+    "status_doctor": "Doctor reviewed",
+    "status_awaiting": "Awaiting sign-off"
   }
 }

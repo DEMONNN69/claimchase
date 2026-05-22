@@ -92,14 +92,14 @@ export default function ReplyNotificationModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b p-4">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">
+            <h2 className="text-lg font-semibold text-[#09090B]">
               Email Reply Received
             </h2>
-            <p className="text-sm text-gray-600">Case: {caseNumber}</p>
+            <p className="text-sm text-[#71717A]">Case: {caseNumber}</p>
           </div>
           <button
             onClick={handleClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-[#A1A1AA] hover:text-[#71717A] transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -112,7 +112,7 @@ export default function ReplyNotificationModal({
             className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === 'paste'
                 ? 'border-b-2 border-green-600 text-green-600'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-[#71717A] hover:text-[#09090B]'
             }`}
           >
             <Mail className="inline-block h-4 w-4 mr-2" />
@@ -123,7 +123,7 @@ export default function ReplyNotificationModal({
             className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
               activeTab === 'report'
                 ? 'border-b-2 border-amber-600 text-amber-600'
-                : 'text-gray-600 hover:text-gray-900'
+                : 'text-[#71717A] hover:text-[#09090B]'
             }`}
           >
             <AlertTriangle className="inline-block h-4 w-4 mr-2" />
@@ -146,10 +146,10 @@ export default function ReplyNotificationModal({
                   className="w-full h-64 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
                 />
                 <div className="flex items-center justify-between mt-2">
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-[#71717A]">
                     {replyBody.length} characters
                   </span>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-[#71717A]">
                     💡 After submission, Gmail tracking will stop for this case
                   </span>
                 </div>
@@ -159,7 +159,7 @@ export default function ReplyNotificationModal({
                 <button
                   onClick={handleClose}
                   disabled={isSubmitting}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-[#FAFAFA] disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -198,7 +198,7 @@ export default function ReplyNotificationModal({
                 <button
                   onClick={handleClose}
                   disabled={isSubmitting}
-                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-[#FAFAFA] disabled:opacity-50"
                 >
                   Cancel
                 </button>

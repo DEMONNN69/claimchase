@@ -115,15 +115,15 @@ export default function AdminDecisionBadge({
         </div>
         
         {data.admin_decision_notes && (
-          <div className="pt-2 border-t border-gray-200">
-            <p className="text-xs font-medium text-gray-600 mb-1">Admin Notes:</p>
+          <div className="pt-2 border-t border-[#E4E4E7]">
+            <p className="text-xs font-medium text-[#71717A] mb-1">Admin Notes:</p>
             <p className="text-xs text-gray-700 italic">"{data.admin_decision_notes}"</p>
           </div>
         )}
         
         {data.admin_decision_at && (
           <div className="pt-1">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-[#71717A]">
               Decision made on {new Date(data.admin_decision_at).toLocaleString()}
               {data.admin_decision_by && ` by ${data.admin_decision_by}`}
             </p>

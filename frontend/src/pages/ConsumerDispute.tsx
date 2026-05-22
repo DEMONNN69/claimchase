@@ -201,7 +201,7 @@ export default function ConsumerDispute() {
       <header className="flex items-center justify-between px-4 py-3 border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
         <button
           onClick={goBack}
-          className="flex items-center gap-1 text-slate-600 hover:text-slate-900 transition-colors"
+          className="flex items-center gap-1 text-[#71717A] hover:text-[#09090B] transition-colors"
         >
           <ChevronLeft className="h-5 w-5" />
           <span className="text-sm font-medium">Back</span>
@@ -209,8 +209,8 @@ export default function ConsumerDispute() {
         
         {/* Progress indicator */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500">Step {step}/5 · {stepMessages[step as keyof typeof stepMessages]?.question}</span>
-          <div className="w-20 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+          <span className="text-xs text-[#71717A]">Step {step}/5 · {stepMessages[step as keyof typeof stepMessages]?.question}</span>
+          <div className="w-20 h-1.5 bg-[#E4E4E7] rounded-full overflow-hidden">
             <motion.div
               className="h-full bg-primary rounded-full"
               initial={{ width: 0 }}
@@ -256,27 +256,27 @@ export default function ConsumerDispute() {
                             "w-full flex items-center gap-4 p-4 rounded-2xl border-2 transition-all text-left",
                             isSelected
                               ? "border-primary bg-primary/5 shadow-sm"
-                              : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm"
+                              : "border-[#E4E4E7] bg-white hover:border-slate-300 hover:shadow-sm"
                           )}
                         >
                           <div
                             className={cn(
                               "w-12 h-12 rounded-xl flex items-center justify-center transition-colors",
-                              isSelected ? "bg-primary text-white" : "bg-slate-100 text-slate-600"
+                              isSelected ? "bg-primary text-white" : "bg-[#F4F4F5] text-[#71717A]"
                             )}
                           >
                             <IconComp className="h-6 w-6" />
                           </div>
                           <div className="flex-1">
-                            <p className="font-semibold text-slate-900">{cat.name}</p>
-                            <p className="text-sm text-slate-500">
+                            <p className="font-semibold text-[#09090B]">{cat.name}</p>
+                            <p className="text-sm text-[#71717A]">
                               {cat.slug === "online-shopping" && "Amazon, Flipkart, Myntra..."}
                               {cat.slug === "airlines" && "Flight issues, refunds..."}
                               {cat.slug === "online-portals" && "Paytm, PhonePe, GPay..."}
                               {!["online-shopping", "airlines", "online-portals"].includes(cat.slug) && "Tap to select"}
                             </p>
                           </div>
-                          <ChevronRight className="h-5 w-5 text-slate-400" />
+                          <ChevronRight className="h-5 w-5 text-[#A1A1AA]" />
                         </motion.button>
                       );
                     })}
@@ -304,7 +304,7 @@ export default function ConsumerDispute() {
                           "px-4 py-3 rounded-full border-2 font-medium transition-all",
                           selectedSubcategory === sub.id
                             ? "border-primary bg-primary text-white"
-                            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                            : "border-[#E4E4E7] bg-white text-[#3F3F46] hover:border-slate-300"
                         )}
                       >
                         {sub.name}
@@ -313,7 +313,7 @@ export default function ConsumerDispute() {
                   </div>
                 ) : (
                   <div className="text-center py-8">
-                    <p className="text-slate-500 mb-4">No subcategories available</p>
+                    <p className="text-[#71717A] mb-4">No subcategories available</p>
                     <Button onClick={goNext} className="rounded-full">
                       Continue <ChevronRight className="h-4 w-4 ml-1" />
                     </Button>
@@ -341,17 +341,17 @@ export default function ConsumerDispute() {
                           "w-full flex items-center gap-3 p-4 rounded-2xl border-2 transition-all text-left",
                           selectedEntity === ent.id
                             ? "border-primary bg-primary/5"
-                            : "border-slate-200 bg-white hover:border-slate-300"
+                            : "border-[#E4E4E7] bg-white hover:border-slate-300"
                         )}
                       >
                         {ent.logo_url ? (
                           <img src={ent.logo_url} alt={ent.name} className="w-10 h-10 rounded-lg object-contain" />
                         ) : (
-                          <div className="w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center">
-                            <Building2 className="h-5 w-5 text-slate-400" />
+                          <div className="w-10 h-10 rounded-lg bg-[#F4F4F5] flex items-center justify-center">
+                            <Building2 className="h-5 w-5 text-[#A1A1AA]" />
                           </div>
                         )}
-                        <span className="font-medium text-slate-900">{ent.name}</span>
+                        <span className="font-medium text-[#09090B]">{ent.name}</span>
                         {selectedEntity === ent.id && (
                           <Check className="h-5 w-5 text-primary ml-auto" />
                         )}
@@ -362,7 +362,7 @@ export default function ConsumerDispute() {
                     <motion.button
                       whileTap={{ scale: 0.98 }}
                       onClick={() => selectEntity(null, "")}
-                      className="w-full p-4 rounded-2xl border-2 border-dashed border-slate-300 text-slate-500 hover:border-slate-400 transition-all"
+                      className="w-full p-4 rounded-2xl border-2 border-dashed border-slate-300 text-[#71717A] hover:border-slate-400 transition-all"
                     >
                       Skip - I'll mention it in description
                     </motion.button>
@@ -383,10 +383,10 @@ export default function ConsumerDispute() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="I ordered a product on... but then..."
-                    className="min-h-[140px] text-base rounded-2xl border-2 border-slate-200 focus:border-primary resize-none"
+                    className="min-h-[140px] text-base rounded-2xl border-2 border-[#E4E4E7] focus:border-primary resize-none"
                   />
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-500">
+                    <span className="text-[#71717A]">
                       {description.length < 10 
                         ? `${10 - description.length} more characters needed`
                         : "✓ Looking good!"
@@ -413,20 +413,20 @@ export default function ConsumerDispute() {
                 <div className="space-y-5">
                   {/* Transaction ID */}
                   <div>
-                    <label className="text-sm font-medium text-slate-700 mb-2 block">
+                    <label className="text-sm font-medium text-[#3F3F46] mb-2 block">
                       Order/Transaction ID
                     </label>
                     <Input
                       value={transactionId}
                       onChange={(e) => setTransactionId(e.target.value)}
                       placeholder="e.g., ORD-123456"
-                      className="rounded-xl border-2 border-slate-200 focus:border-primary"
+                      className="rounded-xl border-2 border-[#E4E4E7] focus:border-primary"
                     />
                   </div>
 
                   {/* Amount */}
                   <div>
-                    <label className="text-sm font-medium text-slate-700 mb-2 block">
+                    <label className="text-sm font-medium text-[#3F3F46] mb-2 block">
                       Amount Involved (₹)
                     </label>
                     <Input
@@ -436,7 +436,7 @@ export default function ConsumerDispute() {
                       min={50}
                       step={"0.01"}
                       placeholder="e.g., 5000"
-                      className="rounded-xl border-2 border-slate-200 focus:border-primary"
+                      className="rounded-xl border-2 border-[#E4E4E7] focus:border-primary"
                     />
                     {amount !== "" && parseFloat(amount) < 50 && (
                       <p className="text-xs text-red-500 mt-1">Minimum amount is ₹50</p>
@@ -445,7 +445,7 @@ export default function ConsumerDispute() {
 
                   {/* Contact Method */}
                   <div>
-                    <label className="text-sm font-medium text-slate-700 mb-2 block">
+                    <label className="text-sm font-medium text-[#3F3F46] mb-2 block">
                       How should we contact you?
                     </label>
                     <div className="flex gap-2">
@@ -457,7 +457,7 @@ export default function ConsumerDispute() {
                             "flex-1 py-2.5 rounded-xl font-medium text-sm capitalize transition-all border-2",
                             contactMethod === method
                               ? "border-primary bg-primary text-white"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                              : "border-[#E4E4E7] bg-white text-[#71717A] hover:border-slate-300"
                           )}
                         >
                           {method}
@@ -468,12 +468,12 @@ export default function ConsumerDispute() {
 
                   {/* Documents */}
                   <div>
-                    <label className="text-sm font-medium text-slate-700 mb-2 block">
+                    <label className="text-sm font-medium text-[#3F3F46] mb-2 block">
                       Supporting Documents
                     </label>
                     <label className="flex items-center justify-center gap-2 p-4 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:border-slate-400 transition-colors">
-                      <Upload className="h-5 w-5 text-slate-400" />
-                      <span className="text-slate-500">Tap to upload files</span>
+                      <Upload className="h-5 w-5 text-[#A1A1AA]" />
+                      <span className="text-[#71717A]">Tap to upload files</span>
                       <input
                         type="file"
                         multiple
@@ -485,9 +485,9 @@ export default function ConsumerDispute() {
                     {documents.length > 0 && (
                       <div className="mt-2 space-y-1">
                         {documents.map((file, idx) => (
-                          <div key={idx} className="flex items-center justify-between bg-slate-50 rounded-lg px-3 py-2 text-sm">
-                            <span className="truncate text-slate-700">{file.name}</span>
-                            <button onClick={() => removeFile(idx)} className="text-slate-400 hover:text-red-500">
+                          <div key={idx} className="flex items-center justify-between bg-[#FAFAFA] rounded-lg px-3 py-2 text-sm">
+                            <span className="truncate text-[#3F3F46]">{file.name}</span>
+                            <button onClick={() => removeFile(idx)} className="text-[#A1A1AA] hover:text-red-500">
                               <X className="h-4 w-4" />
                             </button>
                           </div>
@@ -529,7 +529,7 @@ export default function ConsumerDispute() {
           transition={{ delay: 0.3 }}
           className="px-4 pb-6"
         >
-          <div className="max-w-lg mx-auto flex items-center justify-center gap-6 text-xs text-slate-500">
+          <div className="max-w-lg mx-auto flex items-center justify-center gap-6 text-xs text-[#71717A]">
             <div className="flex items-center gap-1.5">
               <Shield className="h-4 w-4 text-green-500" />
               <span>100% Secure</span>
@@ -577,7 +577,7 @@ function StepWrapper({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="text-2xl font-bold text-slate-900"
+          className="text-2xl font-bold text-[#09090B]"
         >
           {question}
         </motion.h1>
@@ -586,7 +586,7 @@ function StepWrapper({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-slate-500 mt-1"
+            className="text-[#71717A] mt-1"
           >
             {subtitle}
           </motion.p>
@@ -611,7 +611,7 @@ function LoadingState() {
   return (
     <div className="flex flex-col items-center justify-center py-12">
       <Loader2 className="h-8 w-8 text-primary animate-spin" />
-      <p className="text-slate-500 mt-3">Loading...</p>
+      <p className="text-[#71717A] mt-3">Loading...</p>
     </div>
   );
 }

@@ -163,7 +163,7 @@ export default function CaseDetail() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <p className="text-slate-500">Case not found</p>
+          <p className="text-[#71717A]">Case not found</p>
           <Button onClick={() => navigate("/dashboard")} className="mt-4">
             Back to Dashboard
           </Button>
@@ -173,7 +173,7 @@ export default function CaseDetail() {
   }
 
   const statusColors: Record<string, string> = {
-    draft: "bg-slate-100 text-slate-800",
+    draft: "bg-[#F4F4F5] text-[#09090B]",
     submitted: "bg-green-100 text-green-800",
     under_review: "bg-yellow-100 text-yellow-800",
     resolved: "bg-green-100 text-green-800",
@@ -182,9 +182,9 @@ export default function CaseDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAFAFA] overflow-x-hidden">
       {/* Mobile Header */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-10">
+      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-4 py-3 sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <Button
             variant="ghost"
@@ -219,10 +219,10 @@ export default function CaseDetail() {
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <div className="flex-1 min-w-0">
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-[#09090B]">
                 Case {caseData.data.case_number}
               </h1>
-              <p className="text-slate-500 mt-1 truncate">{caseData.data.subject}</p>
+              <p className="text-[#71717A] mt-1 truncate">{caseData.data.subject}</p>
             </div>
             
             {/* Send Email Button */}
@@ -256,7 +256,7 @@ export default function CaseDetail() {
 
           {/* Mobile Subject & Send Button */}
           <div className="lg:hidden space-y-3">
-            <p className="text-slate-600 text-sm line-clamp-2">{caseData.data.subject}</p>
+            <p className="text-[#71717A] text-sm line-clamp-2">{caseData.data.subject}</p>
             {caseData.data.status === 'draft' && (
               <Button
                 onClick={handleSendEmail}
@@ -288,19 +288,19 @@ export default function CaseDetail() {
             </CardHeader>
             <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
-                  <Building2 className="h-5 w-5 text-slate-400 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 bg-[#FAFAFA] rounded-lg">
+                  <Building2 className="h-5 w-5 text-[#A1A1AA] flex-shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm text-slate-500">Insurance Company</p>
+                    <p className="text-xs sm:text-sm text-[#71717A]">Insurance Company</p>
                     <p className="font-medium text-sm sm:text-base truncate">
                       {caseData.data.insurance_company_name || "Not specified"}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-lg">
-                  <Calendar className="h-5 w-5 text-slate-400 flex-shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 p-3 bg-[#FAFAFA] rounded-lg">
+                  <Calendar className="h-5 w-5 text-[#A1A1AA] flex-shrink-0 mt-0.5" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs sm:text-sm text-slate-500">Created</p>
+                    <p className="text-xs sm:text-sm text-[#71717A]">Created</p>
                     <p className="font-medium text-sm sm:text-base">
                       {new Date(caseData.data.created_at).toLocaleDateString()}
                     </p>
@@ -309,9 +309,9 @@ export default function CaseDetail() {
               </div>
 
               {caseData.data.description && (
-                <div className="p-3 bg-slate-50 rounded-lg">
-                  <p className="text-xs sm:text-sm text-slate-500 mb-1">Description</p>
-                  <p className="text-slate-700 text-sm sm:text-base whitespace-pre-wrap break-words">{caseData.data.description}</p>
+                <div className="p-3 bg-[#FAFAFA] rounded-lg">
+                  <p className="text-xs sm:text-sm text-[#71717A] mb-1">Description</p>
+                  <p className="text-[#3F3F46] text-sm sm:text-base whitespace-pre-wrap break-words">{caseData.data.description}</p>
                 </div>
               )}
             </CardContent>
@@ -336,13 +336,13 @@ export default function CaseDetail() {
                   {documentsData.documents.map((doc: any) => (
                     <div
                       key={doc.id}
-                      className="flex items-center justify-between p-2 sm:p-3 border rounded-lg hover:bg-slate-50 transition-colors gap-2"
+                      className="flex items-center justify-between p-2 sm:p-3 border rounded-lg hover:bg-[#FAFAFA] transition-colors gap-2"
                     >
                       <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
                         <FileText className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
                         <div className="min-w-0 flex-1">
                           <p className="font-medium text-xs sm:text-sm truncate">{doc.file_name}</p>
-                          <p className="text-xs text-slate-500 truncate">
+                          <p className="text-xs text-[#71717A] truncate">
                             {doc.document_type?.replace("_", " ")} •{" "}
                             {(doc.file_size / 1024).toFixed(1)} KB
                           </p>
@@ -358,7 +358,7 @@ export default function CaseDetail() {
                   ))}
                 </div>
               ) : (
-                <p className="text-slate-500 text-center py-4 text-sm">
+                <p className="text-[#71717A] text-center py-4 text-sm">
                   No documents uploaded yet
                 </p>
               )}
@@ -425,12 +425,12 @@ export default function CaseDetail() {
                       {uploadingFiles.map((file, index) => (
                         <div
                           key={index}
-                          className="flex items-center justify-between p-2 bg-slate-50 rounded-lg gap-2"
+                          className="flex items-center justify-between p-2 bg-[#FAFAFA] rounded-lg gap-2"
                         >
                           <div className="flex items-center gap-2 min-w-0 flex-1">
-                            <FileText className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                            <FileText className="h-4 w-4 text-[#A1A1AA] flex-shrink-0" />
                             <span className="text-xs sm:text-sm truncate">{file.name}</span>
-                            <span className="text-xs text-slate-500 flex-shrink-0 hidden sm:inline">
+                            <span className="text-xs text-[#71717A] flex-shrink-0 hidden sm:inline">
                               ({(file.size / 1024).toFixed(1)} KB)
                             </span>
                           </div>

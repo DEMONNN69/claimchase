@@ -37,8 +37,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'corsheaders',
     'drf_spectacular',
-    'cloudinary_storage',
-    'cloudinary',
+    'storages',
     
     # Local apps
     'claimchase.apps.users.apps.UsersConfig',
@@ -181,14 +180,28 @@ ALLOWED_DOCUMENT_ORIGINS = CORS_ALLOWED_ORIGINS + [FRONTEND_URL]
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# AWS S3 (optional, for document uploads)
-AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID', default='')
-AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY', default='')
-AWS_STORAGE_BUCKET_NAME = config('AWS_STORAGE_BUCKET_NAME', default='claimchase-documents')
-AWS_S3_REGION_NAME = config('AWS_S3_REGION_NAME', default='us-east-1')
-AWS_S3_CUSTOM_DOMAIN = config('AWS_S3_CUSTOM_DOMAIN', default=None)
-AWS_DEFAULT_ACL = 'public-read'
-AWS_QUERYSTRING_AUTH = False
+# Cloudflare R2 Storage
+R2_ACCOUNT_ID = config('R2_ACCOUNT_ID', default='')
+R2_ACCESS_KEY_ID = config('R2_ACCESS_KEY_ID', default='')
+R2_SECRET_ACCESS_KEY = config('R2_SECRET_ACCESS_KEY', default='')
+R2_BUCKET_NAME = config('R2_BUCKET_NAME', default='claimchase-documents')
+R2_CUSTOM_DOMAIN = config('R2_CUSTOM_DOMAIN', default='')
+
+# Google Cloud Vision — service account path takes priority, API key as fallback
+GOOGLE_APPLICATION_CREDENTIALS = config('GOOGLE_APPLICATION_CREDENTIALS', default='')
+GOOGLE_CLOUD_VISION_API = config('GOOGLE_CLOUD_VISION_API', default='')
+
+AWS_S3_ENDPOINT_URL = f'https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com'
+AWS_ACCESS_KEY_ID = R2_ACCESS_KEY_ID
+AWS_SECRET_ACCESS_KEY = R2_SECRET_ACCESS_KEY
+AWS_STORAGE_BUCKET_NAME = R2_BUCKET_NAME
+AWS_S3_REGION_NAME = 'auto'
+AWS_DEFAULT_ACL = None
+AWS_QUERYSTRING_AUTH = True
+AWS_QUERYSTRING_EXPIRE = 900  # 15 min — matches DocumentAccessToken.TOKEN_EXPIRY
+AWS_S3_SIGNATURE_VERSION = 's3v4'
+AWS_S3_FILE_OVERWRITE = False
+AWS_S3_OBJECT_PARAMETERS = {'CacheControl': 'max-age=86400'}
 
 # Logging
 
@@ -250,24 +263,33 @@ GMAIL_PUBSUB_TOPIC = config(
 # Encryption key for storing sensitive tokens (use SECRET_KEY)
 ENCRYPTION_KEY = SECRET_KEY[:32]  # First 32 chars of SECRET_KEY
 
-# Cloudinary Configuration for Document Storage
-CLOUDINARY_STORAGE = {
-    'CLOUD_NAME': config('CLOUDINARY_CLOUD_NAME', default=''),
-    'API_KEY': config('CLOUDINARY_API_KEY', default=''),
-    'API_SECRET': config('CLOUDINARY_API_SECRET', default=''),
+# File storage — Cloudflare R2 via django-storages
+# NOTE: DEFAULT_FILE_STORAGE was removed in Django 4.2+. Use STORAGES dict instead.
+STORAGES = {
+    "default": {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
 }
 
-# Configure Cloudinary directly (needed for cloudinary.uploader and CloudinaryField)
-import cloudinary
-cloudinary.config(
-    cloud_name=config('CLOUDINARY_CLOUD_NAME', default=''),
-    api_key=config('CLOUDINARY_API_KEY', default=''),
-    api_secret=config('CLOUDINARY_API_SECRET', default=''),
-    secure=True
+# Log storage backend on startup so misconfiguration is immediately visible
+import logging as _logging
+_startup_logger = _logging.getLogger('claimchase.storage')
+_r2_configured = bool(R2_ACCOUNT_ID and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY)
+_startup_logger.info(
+    "[STORAGE] Backend: %s | R2 bucket: %s | Credentials present: %s | Endpoint: %s",
+    STORAGES["default"]["BACKEND"],
+    R2_BUCKET_NAME,
+    _r2_configured,
+    AWS_S3_ENDPOINT_URL,
 )
-
-# Set Cloudinary as default file storage
-DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
+if not _r2_configured:
+    _startup_logger.warning(
+        "[STORAGE] WARNING: R2 credentials missing — uploads will FAIL. "
+        "Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY in .env"
+    )
 
 # OpenRouter AI configuration
 OPENROUTER_API_KEY = config('OPENROUTER_API_KEY', default='')

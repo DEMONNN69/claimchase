@@ -68,7 +68,6 @@ class EntitySerializer(serializers.ModelSerializer):
         return DisputeCategoryBriefSerializer(obj.categories.filter(is_active=True), many=True).data
     
     def get_logo_url(self, obj):
-        """Get Cloudinary URL for logo"""
         if obj.logo:
             return obj.logo.url
         return None

@@ -69,10 +69,10 @@ export default function ExpertDashboard() {
 
   if (checkingOnboarding || loadingDashboard) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
         <div className="text-center">
           <Loader2 className="h-8 w-8 text-green-700 animate-spin mx-auto" />
-          <p className="text-slate-500 mt-3">Loading your dashboard...</p>
+          <p className="text-[#71717A] mt-3">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -122,10 +122,10 @@ export default function ExpertDashboard() {
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-xl font-bold text-slate-900">
+              <h1 className="text-xl font-bold text-[#09090B]">
                 Dispute Review
               </h1>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#71717A]">
                 Welcome, {user?.first_name}
               </p>
             </div>
@@ -133,7 +133,7 @@ export default function ExpertDashboard() {
               variant="ghost"
               size="icon"
               onClick={() => refetch()}
-              className="text-slate-500"
+              className="text-[#71717A]"
             >
               <RefreshCw className="h-5 w-5" />
             </Button>
@@ -168,10 +168,10 @@ export default function ExpertDashboard() {
                     <Icon className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-slate-900">
+                    <p className="text-2xl font-bold text-[#09090B]">
                       {stat.value}
                     </p>
-                    <p className="text-xs text-slate-500">{stat.label}</p>
+                    <p className="text-xs text-[#71717A]">{stat.label}</p>
                   </div>
                 </div>
               </motion.div>
@@ -227,12 +227,12 @@ export default function ExpertDashboard() {
                 className="text-center py-12"
               >
                 <FolderOpen className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-500 text-lg">
+                <p className="text-[#71717A] text-lg">
                   {statusFilter === "all"
                     ? "No dispute assignments yet"
                     : `No ${statusFilter.replace("_", " ")} disputes`}
                 </p>
-                <p className="text-slate-400 text-sm mt-2">
+                <p className="text-[#A1A1AA] text-sm mt-2">
                   Check back later for new assignments
                 </p>
               </motion.div>
@@ -276,7 +276,7 @@ function DisputeCard({
         };
       default:
         return {
-          color: "bg-slate-100 text-slate-700 border-slate-200",
+          color: "bg-[#F4F4F5] text-[#3F3F46] border-[#E4E4E7]",
           icon: FileText,
         };
     }
@@ -297,13 +297,13 @@ function DisputeCard({
             <AlertTriangle className="h-5 w-5 text-orange-600" />
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900">
+            <h3 className="font-semibold text-[#09090B]">
               {disputeGroup.dispute_number}
             </h3>
-            <p className="text-sm text-slate-500">{disputeGroup.category}</p>
+            <p className="text-sm text-[#71717A]">{disputeGroup.category}</p>
           </div>
         </div>
-        <span className="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded-full">
+        <span className="text-xs bg-[#F4F4F5] text-[#71717A] px-2 py-1 rounded-full">
           {disputeGroup.assignments.length}{" "}
           {disputeGroup.assignments.length === 1 ? "Assignment" : "Assignments"}
         </span>
@@ -318,7 +318,7 @@ function DisputeCard({
           return (
             <div
               key={assignment.id}
-              className="flex items-center justify-between p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer"
+              className="flex items-center justify-between p-3 rounded-lg bg-[#FAFAFA] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
               onClick={() => onViewDetails(assignment.id)}
             >
               <div className="flex items-center gap-3 flex-1">
@@ -332,15 +332,15 @@ function DisputeCard({
                   {assignment.status.replace("_", " ")}
                 </div>
                 <div>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-[#71717A]">
                     {assignment.documents?.length || 0} document(s) to review
                   </p>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#A1A1AA]">
                     Assigned {new Date(assignment.assigned_date).toLocaleDateString()}
                   </p>
                 </div>
               </div>
-              <ChevronRight className="h-5 w-5 text-slate-400" />
+              <ChevronRight className="h-5 w-5 text-[#A1A1AA]" />
             </div>
           );
         })}

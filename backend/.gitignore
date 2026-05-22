@@ -16,6 +16,7 @@ db.sqlite3
 local_settings.py
 media/
 static/
+credentials/
 
 # IDE-specific files
 .idea/

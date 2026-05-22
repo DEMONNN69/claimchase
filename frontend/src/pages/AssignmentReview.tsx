@@ -63,7 +63,7 @@ export default function AssignmentReview() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
         <Loader2 className="h-8 w-8 text-green-500 animate-spin" />
       </div>
     );
@@ -71,9 +71,9 @@ export default function AssignmentReview() {
 
   if (!assignment) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
         <div className="text-center">
-          <p className="text-slate-500">Assignment not found</p>
+          <p className="text-[#71717A]">Assignment not found</p>
           <Button onClick={() => navigate("/reviewer")} className="mt-4">
             Back to Dashboard
           </Button>
@@ -141,7 +141,7 @@ export default function AssignmentReview() {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#FAFAFA] flex flex-col">
       {/* Header */}
       <header className="bg-white border-b sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-3">
@@ -155,10 +155,10 @@ export default function AssignmentReview() {
                 <ChevronLeft className="h-5 w-5" />
               </Button>
               <div>
-                <h1 className="font-semibold text-slate-900">
+                <h1 className="font-semibold text-[#09090B]">
                   {assignment.case_number}
                 </h1>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-[#71717A]">
                   {assignment.insurance_company}
                 </p>
               </div>
@@ -166,10 +166,10 @@ export default function AssignmentReview() {
 
             <div className="flex items-center gap-3">
               <div className="text-right hidden sm:block">
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-[#09090B]">
                   {reviewedCount}/{totalCount} reviewed
                 </p>
-                <div className="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+                <div className="w-24 h-1.5 bg-[#E4E4E7] rounded-full overflow-hidden mt-1">
                   <div
                     className="h-full bg-green-500 rounded-full transition-all"
                     style={{ width: `${progress}%` }}
@@ -186,7 +186,7 @@ export default function AssignmentReview() {
         {/* Document List - Sidebar on desktop, top on mobile */}
         <div className="lg:w-80 bg-white border-b lg:border-b-0 lg:border-r overflow-x-auto lg:overflow-y-auto">
           <div className="p-3 lg:p-4">
-            <h2 className="text-sm font-medium text-slate-500 mb-3 hidden lg:block">
+            <h2 className="text-sm font-medium text-[#71717A] mb-3 hidden lg:block">
               Documents ({totalCount})
             </h2>
             <div className="flex lg:flex-col gap-2 lg:gap-2">
@@ -212,12 +212,12 @@ export default function AssignmentReview() {
               {/* Document Info Bar */}
               <div className="bg-white border-b px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <FileText className="h-5 w-5 text-slate-400" />
+                  <FileText className="h-5 w-5 text-[#A1A1AA]" />
                   <div>
-                    <p className="font-medium text-slate-900 text-sm">
+                    <p className="font-medium text-[#09090B] text-sm">
                       {selectedDoc.document_details.file_name}
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#71717A]">
                       {selectedDoc.document_details.document_type} •{" "}
                       {(selectedDoc.document_details.file_size / 1024).toFixed(1)} KB
                     </p>
@@ -244,7 +244,7 @@ export default function AssignmentReview() {
               </div>
 
               {/* Document Preview */}
-              <div className="flex-1 relative bg-slate-100">
+              <div className="flex-1 relative bg-[#F4F4F5]">
                 {selectedDoc.document_details.file_type?.includes("pdf") ? (
                   <PDFViewer
                     url={selectedDoc.document_details.file_url}
@@ -263,7 +263,7 @@ export default function AssignmentReview() {
                   <div className="w-full h-full flex items-center justify-center">
                     <div className="text-center">
                       <FileText className="h-16 w-16 text-slate-300 mx-auto mb-4" />
-                      <p className="text-slate-500">
+                      <p className="text-[#71717A]">
                         Preview not available for this file type
                       </p>
                       <a
@@ -290,13 +290,13 @@ export default function AssignmentReview() {
                         <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
                       )}
                       <div>
-                        <p className="font-medium text-slate-900 text-sm">
+                        <p className="font-medium text-[#09090B] text-sm">
                           {selectedDoc.review.outcome === "approved" && "Approved"}
                           {selectedDoc.review.outcome === "rejected" && "Rejected"}
                           {selectedDoc.review.outcome === "needs_more_info" &&
                             "Needs More Information"}
                         </p>
-                        <p className="text-sm text-slate-600 mt-1">
+                        <p className="text-sm text-[#71717A] mt-1">
                           {selectedDoc.review.comments}
                         </p>
                       </div>
@@ -307,7 +307,7 @@ export default function AssignmentReview() {
             </>
           ) : (
             <div className="flex-1 flex items-center justify-center">
-              <p className="text-slate-500">Select a document to review</p>
+              <p className="text-[#71717A]">Select a document to review</p>
             </div>
           )}
         </div>
@@ -336,10 +336,10 @@ export default function AssignmentReview() {
             >
               <div className="p-4 md:p-6">
                 {/* Handle */}
-                <div className="w-12 h-1 bg-slate-200 rounded-full mx-auto mb-4" />
+                <div className="w-12 h-1 bg-[#E4E4E7] rounded-full mx-auto mb-4" />
 
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-lg font-semibold text-slate-900">
+                  <h3 className="text-lg font-semibold text-[#09090B]">
                     Submit Review
                   </h3>
                   <Button
@@ -354,7 +354,7 @@ export default function AssignmentReview() {
                 <div className="space-y-5">
                   {/* Outcome Selection */}
                   <div>
-                    <Label className="text-slate-700 mb-3 block">
+                    <Label className="text-[#3F3F46] mb-3 block">
                       Your Decision
                     </Label>
                     <div className="grid grid-cols-3 gap-3">
@@ -375,7 +375,7 @@ export default function AssignmentReview() {
                                   : btn.color === "red"
                                   ? "border-red-500 bg-red-50"
                                   : "border-amber-500 bg-amber-50"
-                                : "border-slate-200 hover:border-slate-300"
+                                : "border-[#E4E4E7] hover:border-slate-300"
                             )}
                           >
                             <Icon
@@ -387,13 +387,13 @@ export default function AssignmentReview() {
                                     : btn.color === "red"
                                     ? "text-red-600"
                                     : "text-amber-600"
-                                  : "text-slate-400"
+                                  : "text-[#A1A1AA]"
                               )}
                             />
                             <span
                               className={cn(
                                 "text-sm font-medium",
-                                isSelected ? "text-slate-900" : "text-slate-600"
+                                isSelected ? "text-[#09090B]" : "text-[#71717A]"
                               )}
                             >
                               {btn.label}
@@ -406,7 +406,7 @@ export default function AssignmentReview() {
 
                   {/* Comments */}
                   <div>
-                    <Label className="text-slate-700 mb-2 block">
+                    <Label className="text-[#3F3F46] mb-2 block">
                       Comments <span className="text-red-500">*</span>
                     </Label>
                     <Textarea
@@ -425,7 +425,7 @@ export default function AssignmentReview() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                     >
-                      <Label className="text-slate-700 mb-2 block">
+                      <Label className="text-[#3F3F46] mb-2 block">
                         What information is needed?{" "}
                         <span className="text-red-500">*</span>
                       </Label>
@@ -489,7 +489,7 @@ function DocumentTab({
         "flex items-center gap-3 p-3 rounded-xl transition-all text-left min-w-[200px] lg:min-w-0 lg:w-full",
         isSelected
           ? "bg-green-50 border-2 border-green-200"
-          : "bg-slate-50 border-2 border-transparent hover:bg-slate-100"
+          : "bg-[#FAFAFA] border-2 border-transparent hover:bg-[#F4F4F5]"
       )}
     >
       <div
@@ -501,7 +501,7 @@ function DocumentTab({
               : doc.review?.outcome === "rejected"
               ? "bg-red-100"
               : "bg-amber-100"
-            : "bg-slate-200"
+            : "bg-[#E4E4E7]"
         )}
       >
         {doc.is_reviewed ? (
@@ -513,19 +513,19 @@ function DocumentTab({
             <AlertCircle className="h-5 w-5 text-amber-600" />
           )
         ) : (
-          <FileText className="h-5 w-5 text-slate-500" />
+          <FileText className="h-5 w-5 text-[#71717A]" />
         )}
       </div>
       <div className="flex-1 min-w-0">
         <p
           className={cn(
             "text-sm font-medium truncate",
-            isSelected ? "text-green-900" : "text-slate-900"
+            isSelected ? "text-green-900" : "text-[#09090B]"
           )}
         >
           {doc.document_details.file_name}
         </p>
-        <p className="text-xs text-slate-500 truncate">
+        <p className="text-xs text-[#71717A] truncate">
           {doc.document_details.document_type}
         </p>
       </div>

@@ -86,10 +86,10 @@ export function ConnectGmail({
           </Button>
         </div>
       ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-gray-50 rounded-lg border border-gray-200 min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 bg-[#FAFAFA] rounded-lg border border-[#E4E4E7] min-w-0">
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-gray-900">Not Connected</p>
-            <p className="text-sm text-gray-600 break-words">
+            <p className="font-semibold text-[#09090B]">Not Connected</p>
+            <p className="text-sm text-[#71717A] break-words">
               Connect your Gmail to send emails automatically
             </p>
           </div>

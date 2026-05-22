@@ -82,10 +82,10 @@ export default function ExpertOnboarding() {
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-green-700 mb-4">
             <Scale className="h-8 w-8 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-[#09090B]">
             Welcome, Expert!
           </h1>
-          <p className="text-slate-500 mt-1">
+          <p className="text-[#71717A] mt-1">
             Let's set up your expert reviewer profile
           </p>
         </div>
@@ -97,7 +97,7 @@ export default function ExpertOnboarding() {
               key={s}
               className={cn(
                 "w-3 h-3 rounded-full transition-all",
-                step >= s ? "bg-green-100 scale-110" : "bg-slate-200"
+                step >= s ? "bg-green-100 scale-110" : "bg-[#E4E4E7]"
               )}
             />
           ))}
@@ -116,10 +116,10 @@ export default function ExpertOnboarding() {
                   <Briefcase className="h-5 w-5 text-green-700" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-slate-900">
+                  <h2 className="font-semibold text-[#09090B]">
                     Area of Expertise
                   </h2>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-[#71717A]">
                     What type of disputes do you specialize in?
                   </p>
                 </div>
@@ -140,19 +140,19 @@ export default function ExpertOnboarding() {
                         "flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left",
                         isSelected
                           ? "border-green-500 bg-green-100"
-                          : "border-slate-200 hover:border-slate-300"
+                          : "border-[#E4E4E7] hover:border-slate-300"
                       )}
                     >
                       <Icon
                         className={cn(
                           "h-5 w-5",
-                          isSelected ? "text-green-700" : "text-slate-400"
+                          isSelected ? "text-green-700" : "text-[#A1A1AA]"
                         )}
                       />
                       <span
                         className={cn(
                           "text-sm font-medium",
-                          isSelected ? "text-green-700" : "text-slate-700"
+                          isSelected ? "text-green-700" : "text-[#3F3F46]"
                         )}
                       >
                         {area.label}
@@ -187,8 +187,8 @@ export default function ExpertOnboarding() {
                   <Award className="h-5 w-5 text-emerald-600" />
                 </div>
                 <div>
-                  <h2 className="font-semibold text-slate-900">Your Experience</h2>
-                  <p className="text-sm text-slate-500">
+                  <h2 className="font-semibold text-[#09090B]">Your Experience</h2>
+                  <p className="text-sm text-[#71717A]">
                     How many years have you worked in dispute resolution?
                   </p>
                 </div>
@@ -196,7 +196,7 @@ export default function ExpertOnboarding() {
 
               <div className="space-y-6">
                 <div>
-                  <Label className="text-slate-700">Years of Experience</Label>
+                  <Label className="text-[#3F3F46]">Years of Experience</Label>
                   <div className="flex items-center gap-4 mt-3">
                     <input
                       type="range"
@@ -209,13 +209,13 @@ export default function ExpertOnboarding() {
                           years_of_experience: parseInt(e.target.value),
                         })
                       }
-                      className="flex-1 h-2 bg-slate-200 rounded-full appearance-none cursor-pointer accent-purple-500"
+                      className="flex-1 h-2 bg-[#E4E4E7] rounded-full appearance-none cursor-pointer accent-purple-500"
                     />
                     <div className="w-16 text-center">
-                      <span className="text-2xl font-bold text-slate-900">
+                      <span className="text-2xl font-bold text-[#09090B]">
                         {formData.years_of_experience}
                       </span>
-                      <span className="text-sm text-slate-500 block">
+                      <span className="text-sm text-[#71717A] block">
                         years
                       </span>
                     </div>
@@ -223,19 +223,19 @@ export default function ExpertOnboarding() {
                 </div>
 
                 {/* Summary */}
-                <div className="bg-slate-50 rounded-xl p-4">
-                  <h3 className="text-sm font-medium text-slate-700 mb-3">
+                <div className="bg-[#FAFAFA] rounded-xl p-4">
+                  <h3 className="text-sm font-medium text-[#3F3F46] mb-3">
                     Profile Summary
                   </h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Name</span>
+                      <span className="text-[#71717A]">Name</span>
                       <span className="font-medium">
                         {user?.first_name} {user?.last_name}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Expertise</span>
+                      <span className="text-[#71717A]">Expertise</span>
                       <span className="font-medium">
                         {expertiseAreas.find(
                           (a) => a.value === formData.expertise_area
@@ -243,7 +243,7 @@ export default function ExpertOnboarding() {
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500">Experience</span>
+                      <span className="text-[#71717A]">Experience</span>
                       <span className="font-medium">
                         {formData.years_of_experience} years
                       </span>

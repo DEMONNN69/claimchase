@@ -8,7 +8,11 @@ from rest_framework.response import Response
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.db.models import Q
 from django.http import HttpResponse, Http404
+import logging
+import threading
 import requests
+
+logger = logging.getLogger(__name__)
 
 from .models import (
     DisputeCategory,
@@ -192,7 +196,18 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
         
         document_type = request.data.get('document_type', 'other')
         description = request.data.get('description', '')
-        
+
+        from django.core.files.storage import default_storage
+        logger.info(
+            "[UPLOAD] dispute doc | file=%s | size=%d | storage=%s",
+            file.name, file.size, type(default_storage).__name__,
+        )
+
+        # Extract text/OCR before file stream is consumed by storage
+        from claimchase.apps.grievance_core.ai_service import extract_text_from_file
+        text_content = extract_text_from_file(file)
+        logger.info("[UPLOAD] OCR/text extraction done | chars=%d", len(text_content))
+
         document = DisputeDocument.objects.create(
             dispute=dispute,
             file=file,
@@ -203,7 +218,12 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
             description=description,
             uploaded_by=request.user
         )
-        
+
+        logger.info(
+            "[UPLOAD] dispute doc saved | doc_id=%s | storage_name=%s",
+            document.pk, document.file.name,
+        )
+
         # Add timeline entry
         DisputeTimeline.objects.create(
             dispute=dispute,
@@ -211,7 +231,23 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
             description=f'Document "{file.name}" uploaded',
             performed_by=request.user
         )
-        
+
+        # Generate AI summary in background (non-blocking)
+        def _generate_summary(doc_id, fname, dtype, desc, text):
+            try:
+                from claimchase.apps.grievance_core.ai_service import generate_document_summary
+                summary = generate_document_summary(fname, dtype, desc, text)
+                if summary:
+                    DisputeDocument.objects.filter(pk=doc_id).update(ai_summary=summary)
+            except Exception as exc:
+                logger.warning("Background AI summary failed for dispute doc %s: %s", doc_id, exc)
+
+        threading.Thread(
+            target=_generate_summary,
+            args=(document.pk, file.name, document_type, description, text_content),
+            daemon=True,
+        ).start()
+
         serializer = DisputeDocumentSerializer(document, context={'request': request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     
@@ -536,7 +572,18 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
         
         document_type = request.data.get('document_type', 'other')
         description = request.data.get('description', '')
-        
+
+        from django.core.files.storage import default_storage
+        logger.info(
+            "[UPLOAD] dispute doc | file=%s | size=%d | storage=%s",
+            file.name, file.size, type(default_storage).__name__,
+        )
+
+        # Extract text/OCR before file stream is consumed by storage
+        from claimchase.apps.grievance_core.ai_service import extract_text_from_file
+        text_content = extract_text_from_file(file)
+        logger.info("[UPLOAD] OCR/text extraction done | chars=%d", len(text_content))
+
         document = DisputeDocument.objects.create(
             dispute=dispute,
             file=file,
@@ -547,7 +594,12 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
             description=description,
             uploaded_by=request.user
         )
-        
+
+        logger.info(
+            "[UPLOAD] dispute doc saved | doc_id=%s | storage_name=%s",
+            document.pk, document.file.name,
+        )
+
         # Add timeline entry
         DisputeTimeline.objects.create(
             dispute=dispute,
@@ -555,7 +607,23 @@ class ConsumerDisputeViewSet(viewsets.ModelViewSet):
             description=f'Document "{file.name}" uploaded',
             performed_by=request.user
         )
-        
+
+        # Generate AI summary in background (non-blocking)
+        def _generate_summary(doc_id, fname, dtype, desc, text):
+            try:
+                from claimchase.apps.grievance_core.ai_service import generate_document_summary
+                summary = generate_document_summary(fname, dtype, desc, text)
+                if summary:
+                    DisputeDocument.objects.filter(pk=doc_id).update(ai_summary=summary)
+            except Exception as exc:
+                logger.warning("Background AI summary failed for dispute doc %s: %s", doc_id, exc)
+
+        threading.Thread(
+            target=_generate_summary,
+            args=(document.pk, file.name, document_type, description, text_content),
+            daemon=True,
+        ).start()
+
         serializer = DisputeDocumentSerializer(document, context={'request': request})
         return Response(serializer.data, status=status.HTTP_201_CREATED)
     
