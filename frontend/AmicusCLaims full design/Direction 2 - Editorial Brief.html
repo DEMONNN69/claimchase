@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AmicusClaims — Editorial Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#F5F1E8;
+    --paper-2:#EBE5D5;
+    --ink:#171510;
+    --ink-2:#3D372C;
+    --muted:#7A7263;
+    --rule:#171510;
+    --rule-soft:rgba(23,21,16,0.12);
+    --rule-softer:rgba(23,21,16,0.06);
+    --accent:#2A5C40;
+    --accent-deep:#163A26;
+    --highlight:#E8D7A8;
+    --sans:'Geist','Helvetica Neue',Helvetica,sans-serif;
+    --serif:'Instrument Serif',Georgia,serif;
+    --mono:'Geist Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  body{font-size:16px;line-height:1.6;font-weight:400}
+  a{color:inherit;text-decoration:none}
+  img{display:block;max-width:100%}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 48px}
+
+  /* MASTHEAD nav */
+  nav.mast{border-bottom:1px solid var(--rule)}
+  nav.mast .inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 0;gap:32px}
+  .mastleft{display:flex;gap:24px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+  .mastleft .date{color:var(--muted)}
+  .mastcenter{font-family:var(--serif);font-size:30px;letter-spacing:-.01em;text-align:center;display:flex;align-items:center;gap:10px;justify-content:center}
+  .mastcenter .mark{width:18px;height:18px;border-radius:4px;background:var(--accent-deep);position:relative}
+  .mastcenter .mark::after{content:"";position:absolute;inset:4px;border-left:2px solid var(--paper);border-bottom:2px solid var(--paper);transform:rotate(-45deg) translate(1px,-1px)}
+  .mastright{display:flex;justify-content:flex-end;gap:24px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);align-items:center}
+  .mastright a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:0;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:background .15s ease}
+  .btn:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn.light{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+
+  .subnav{border-bottom:1px solid var(--rule);background:var(--paper)}
+  .subnav .inner{display:flex;gap:32px;padding:12px 0;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);overflow:hidden}
+  .subnav a{position:relative;padding-right:12px}
+  .subnav a:hover{color:var(--ink)}
+
+  /* HERO — editorial article style */
+  .hero{padding:80px 0 60px;border-bottom:1px solid var(--rule)}
+  .hero .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep);display:flex;align-items:center;gap:14px;margin-bottom:28px}
+  .hero .kicker::before{content:"";display:inline-block;width:32px;height:1px;background:var(--accent-deep)}
+  .hero h1{font-family:var(--serif);font-weight:400;font-size:124px;line-height:0.94;letter-spacing:-0.025em;margin:0 0 32px;max-width:1080px}
+  .hero h1 em{font-style:italic;color:var(--accent-deep)}
+  .hero .lede{display:grid;grid-template-columns:1fr 1fr;gap:64px;padding-top:32px;border-top:1px solid var(--rule)}
+  .hero .lede p{margin:0;font-size:20px;line-height:1.45;color:var(--ink-2);font-weight:300}
+  .hero .lede .meta{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;gap:8px}
+  .hero .lede .meta strong{color:var(--ink);font-weight:500}
+  .hero .ctas{margin-top:48px;display:flex;gap:14px;align-items:center}
+  .hero .ctas .hint{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-left:8px}
+
+  /* CHAPTER divider */
+  .chapter{padding:96px 0 8px}
+  .chapter-head{display:grid;grid-template-columns:120px 1fr;gap:32px;align-items:start;padding-bottom:32px;border-bottom:1px solid var(--rule);margin-bottom:48px}
+  .chapter-num{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .chapter-num strong{color:var(--accent-deep);display:block;font-family:var(--serif);font-size:48px;font-weight:400;line-height:1;letter-spacing:-.01em;margin-top:6px;font-style:italic}
+  .chapter h2{font-family:var(--serif);font-weight:400;font-size:60px;line-height:1;letter-spacing:-.02em;margin:0 0 14px;max-width:780px}
+  .chapter h2 em{font-style:italic;color:var(--accent-deep)}
+  .chapter .deck{font-size:18px;color:var(--ink-2);max-width:660px;line-height:1.5;font-weight:300}
+
+  /* STATS strip — newspaper style */
+  .stats{padding:48px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--paper-2)}
+  .stats .row{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:0;align-items:end}
+  .stats .stat{padding:0 32px;border-right:1px solid var(--rule-soft)}
+  .stats .stat:first-child{padding-left:0}
+  .stats .stat:nth-child(4){border-right:0}
+  .stats .stat .l{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stats .stat .n{font-family:var(--serif);font-size:72px;line-height:1;letter-spacing:-.02em;margin-top:10px}
+  .stats .stat .n em{font-style:italic;color:var(--accent-deep)}
+  .stats .note{padding-left:32px;border-left:1px solid var(--rule-soft);font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;max-width:200px;line-height:1.7}
+
+  /* HOW — three columns like a feature article */
+  .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;column-rule:1px solid var(--rule-soft)}
+  .how-col{padding-right:24px;position:relative}
+  .how-col + .how-col{padding-left:24px;border-left:1px solid var(--rule-soft)}
+  .how-col .num{font-family:var(--serif);font-style:italic;font-size:96px;line-height:1;color:var(--accent-deep);margin-bottom:18px;letter-spacing:-.02em}
+  .how-col h3{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:-.01em;margin:0 0 12px}
+  .how-col p{font-size:15px;color:var(--ink-2);margin:0 0 18px;line-height:1.55}
+  .how-col p::first-letter{font-family:var(--serif);font-size:36px;float:left;line-height:1;margin:6px 8px 0 0;color:var(--accent-deep)}
+  .how-col .footnote{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding-top:14px;border-top:1px solid var(--rule-soft);display:flex;justify-content:space-between}
+
+  /* PRODUCT PREVIEW */
+  .preview-frame{margin-top:8px}
+  .preview-shell{border:1px solid var(--rule);background:#FBF8EE;padding:0;position:relative;overflow:hidden}
+  .preview-tabs{display:flex;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+  .preview-tabs .ptab{padding:14px 22px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border-right:1px solid var(--rule-soft);cursor:default}
+  .preview-tabs .ptab.on{background:#FBF8EE;color:var(--ink);position:relative}
+  .preview-tabs .ptab.on::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent-deep)}
+  .preview-body{display:grid;grid-template-columns:.9fr 1.1fr;min-height:520px}
+  .preview-left{padding:36px 40px;border-right:1px solid var(--rule-soft)}
+  .preview-left .crumb{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+  .preview-left h4{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:-.01em;margin:8px 0 14px;line-height:1.1}
+  .preview-left .meta-row{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.08em;display:flex;gap:14px;border-top:1px dashed var(--rule-soft);border-bottom:1px dashed var(--rule-soft);padding:10px 0;text-transform:uppercase}
+  .letter{margin-top:18px;font-family:var(--serif);font-size:15px;color:var(--ink);line-height:1.55;max-height:340px;overflow:hidden;position:relative}
+  .letter p{margin:0 0 12px}
+  .letter .salutation{font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
+  .letter::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(to bottom,rgba(251,248,238,0),rgba(251,248,238,1))}
+  .preview-right{padding:36px 40px;background:var(--paper)}
+  .panel-h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+  .review{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--rule-soft)}
+  .review:first-of-type{border-top:1px solid var(--rule)}
+  .review .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#d6cfb5,#a8a08a);flex-shrink:0}
+  .review .nm{font-family:var(--serif);font-size:18px;letter-spacing:-.01em}
+  .review .ro{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .review .note{font-size:13px;color:var(--ink-2);line-height:1.5}
+  .review .stamp{font-family:var(--mono);font-size:10px;color:var(--accent);letter-spacing:.1em;text-transform:uppercase;margin-top:8px;border-left:2px solid var(--accent);padding-left:8px}
+
+  /* FEATURE GRID — index-card style */
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+  .fcard{padding:36px 32px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-height:240px;display:flex;flex-direction:column}
+  .fcard .findex{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;margin-bottom:32px}
+  .fcard h4{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;letter-spacing:-.01em;margin:0 0 10px}
+  .fcard p{font-size:14px;color:var(--ink-2);margin:0;line-height:1.55}
+
+  /* COMPARE TABLE — broadsheet */
+  .compare-table{width:100%;border-collapse:collapse;font-size:15px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .compare-table th,.compare-table td{padding:22px 24px;text-align:left;vertical-align:top}
+  .compare-table thead th{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500;border-bottom:1px solid var(--rule)}
+  .compare-table thead th:last-child{color:var(--ink)}
+  .compare-table tbody tr td{border-top:1px solid var(--rule-soft)}
+  .compare-table .feat{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);width:22%}
+  .compare-table .us{background:rgba(232,215,168,0.4)}
+  .compare-table .us strong{color:var(--accent-deep);font-weight:500}
+  .compare-table tr td .footmark{font-family:var(--mono);font-size:10px;color:var(--muted);display:block;margin-top:4px}
+
+  /* TESTIMONIALS — pull quotes */
+  .quotes{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:48px;align-items:start}
+  .pull{border-top:1px solid var(--rule);padding-top:32px}
+  .pull blockquote{margin:0;font-family:var(--serif);font-size:36px;line-height:1.1;letter-spacing:-.01em;font-weight:400}
+  .pull.small blockquote{font-size:24px}
+  .pull blockquote::before{content:"\201C";font-family:var(--serif);font-size:72px;color:var(--accent-deep);line-height:0.7;display:block;margin-bottom:14px;font-style:italic}
+  .pull .by{margin-top:24px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .pull .by strong{color:var(--ink);font-weight:500}
+
+  /* PRICING — table style */
+  .pricing-frame{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+  .pricing-row{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:0;border-bottom:1px solid var(--rule-soft);padding:22px 0;align-items:baseline}
+  .pricing-row.head{border-bottom:1px solid var(--rule);padding-bottom:24px}
+  .pricing-row.head .col{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .pricing-row.head .col.us{color:var(--accent-deep);font-weight:500}
+  .pricing-row .col{padding:0 18px}
+  .pricing-row .col:first-child{padding-left:0;color:var(--ink)}
+  .pricing-row .planname{font-family:var(--serif);font-size:32px;letter-spacing:-.01em}
+  .pricing-row .planprice{font-family:var(--serif);font-size:32px;letter-spacing:-.01em}
+  .pricing-row .planprice small{font-family:var(--sans);font-size:13px;color:var(--muted)}
+  .pricing-row .col.us{background:rgba(232,215,168,0.3)}
+  .pricing-row .planbtn{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ink);background:transparent;padding:10px 14px;cursor:pointer}
+  .pricing-row .col.us .planbtn{background:var(--accent-deep);color:var(--paper);border-color:var(--accent-deep)}
+  .pricing-checks{padding:14px 0 26px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:0;font-size:13px;color:var(--ink-2)}
+  .pricing-checks .col{padding:6px 18px;border-bottom:1px solid var(--rule-softer)}
+  .pricing-checks .col:first-child{padding-left:0;color:var(--muted);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+  .pricing-checks .col.us{background:rgba(232,215,168,0.3)}
+  .pricing-checks .yes::before{content:"●";color:var(--accent);margin-right:8px}
+  .pricing-checks .no::before{content:"—";margin-right:8px;color:var(--muted)}
+
+  /* FAQ */
+  .faq-list{border-top:1px solid var(--rule)}
+  details{border-bottom:1px solid var(--rule-soft);padding:24px 0}
+  details summary{list-style:none;display:grid;grid-template-columns:60px 1fr 24px;gap:24px;align-items:baseline;cursor:pointer}
+  details summary::-webkit-details-marker{display:none}
+  details summary .qn{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  details summary .qt{font-family:var(--serif);font-size:28px;letter-spacing:-.01em;line-height:1.15}
+  details summary .qi{font-family:var(--mono);font-size:18px;color:var(--accent-deep);text-align:right}
+  details[open] summary .qi{transform:rotate(45deg);transform-origin:center}
+  details p{margin:14px 0 0 84px;color:var(--ink-2);font-size:15px;max-width:780px;line-height:1.55}
+
+  /* CTA block */
+  .endcta{padding:120px 0;border-top:1px solid var(--rule);text-align:left}
+  .endcta h2{font-family:var(--serif);font-weight:400;font-size:120px;line-height:.94;letter-spacing:-.025em;margin:0 0 32px;max-width:1100px}
+  .endcta h2 em{font-style:italic;color:var(--accent-deep)}
+  .endcta .endrow{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding-top:32px;border-top:1px solid var(--rule)}
+  .endcta p{margin:0;font-size:18px;color:var(--ink-2);line-height:1.5;font-weight:300;max-width:520px}
+
+  /* FOOTER — colophon */
+  footer{padding:60px 0 48px;border-top:1px solid var(--rule);background:var(--paper-2)}
+  footer .grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:48px}
+  footer h5{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 16px;font-weight:500}
+  footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--ink-2)}
+  footer ul a:hover{color:var(--ink)}
+  footer .colophon{font-family:var(--serif);font-size:22px;letter-spacing:-.01em;line-height:1.3;max-width:380px;margin-bottom:18px}
+  footer .legal{margin-top:48px;padding-top:24px;border-top:1px solid var(--rule-soft);display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<nav class="mast" data-screen-label="Editorial Brief Landing">
+  <div class="wrap inner">
+    <div class="mastleft">
+      <span class="date">Vol. 02 · Issue 47</span>
+      <span>India · Health · Auto · Life</span>
+    </div>
+    <div class="mastcenter"><span class="mark"></span>AmicusClaims</div>
+    <div class="mastright">
+      <a href="#login">Log in</a>
+      <button class="btn">Start your claim</button>
+    </div>
+  </div>
+</nav>
+<div class="subnav">
+  <div class="wrap inner">
+    <a href="#how">How it works</a>
+    <a href="#product">Product</a>
+    <a href="#features">Capabilities</a>
+    <a href="#compare">Comparison</a>
+    <a href="#voices">Voices</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">Questions</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">A field guide · The AmicusClaims grievance platform</div>
+    <h1>Drafted by <em>AI.</em><br />Reviewed by <em>doctors.</em><br />Signed off by <em>lawyers.</em></h1>
+    <div class="lede">
+      <p>When an insurer denies a claim, most people give up at the second letter. AmicusClaims structures the medical and legal facts, drafts a proper grievance, and walks every escalation — through Ombudsman if it must.</p>
+      <div class="meta">
+        <span><strong>For</strong> &nbsp; Policyholders, brokers, hospital TPAs, firms</span>
+        <span><strong>Markets</strong> &nbsp; Health · Auto · Life — across India</span>
+        <span><strong>Panel</strong> &nbsp; Empanelled physicians &amp; advocates</span>
+      </div>
+    </div>
+    <div class="ctas">
+      <button class="btn">Start your claim →</button>
+      <button class="btn ghost">Read a sample letter</button>
+      <span class="hint">No card needed · Free first draft</span>
+    </div>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="wrap">
+    <div class="row">
+      <div class="stat"><div class="l">Grievances structured</div><div class="n">10,000<em>+</em></div></div>
+      <div class="stat"><div class="l">Currently in pursuit</div><div class="n">₹50<em>Cr</em></div></div>
+      <div class="stat"><div class="l">Median first response</div><div class="n">7–14</div></div>
+      <div class="stat"><div class="l">User satisfaction</div><div class="n">4.8<em>/5</em></div></div>
+      <div class="note">Platform figures · 2024–25. Outcomes vary by case; we do not promise approvals.</div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="how">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>I.</strong></div>
+      <div>
+        <h2>How a grievance gets <em>built</em>.</h2>
+        <p class="deck">A field walkthrough of the platform — from a five-minute intake to a sealed Ombudsman pack — in three movements.</p>
+      </div>
+    </div>
+    <div class="how-grid">
+      <div class="how-col">
+        <div class="num">i</div>
+        <h3>Tell us what happened.</h3>
+        <p>A guided intake captures the policy, the rejection, the medical history, the dates that matter. We never make you fight the form — only your insurer.</p>
+        <div class="footnote"><span>≈ 5 MIN</span><span>NO LOGIN</span></div>
+      </div>
+      <div class="how-col">
+        <div class="num">ii</div>
+        <h3>We draft the grievance.</h3>
+        <p>The AI assembles a complete letter with clause-level citations. An empanelled doctor reviews the medical reasoning; an advocate reviews the legal language.</p>
+        <div class="footnote"><span>≈ 24–48 HR</span><span>EXPERT REVIEW</span></div>
+      </div>
+      <div class="how-col">
+        <div class="num">iii</div>
+        <h3>We track every move.</h3>
+        <p>Insurer reply, regulator clock, Ombudsman window — your dashboard shows the next deadline and the next document. You stay in control.</p>
+        <div class="footnote"><span>ONGOING</span><span>ALERTS</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="product">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>II.</strong></div>
+      <div>
+        <h2>Inside the <em>workspace</em>.</h2>
+        <p class="deck">Every claim has one home: drafts, documents, doctor notes, advocate sign-offs, deadlines and replies — together, indexed, audit-ready.</p>
+      </div>
+    </div>
+    <div class="preview-frame">
+      <div class="preview-shell">
+        <div class="preview-tabs">
+          <div class="ptab on">The Letter</div>
+          <div class="ptab">Evidence</div>
+          <div class="ptab">Timeline</div>
+          <div class="ptab">Ombudsman pack</div>
+          <div style="margin-left:auto;padding:14px 22px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.1em">CLAIM #2148 · STAR HEALTH</div>
+        </div>
+        <div class="preview-body">
+          <div class="preview-left">
+            <div class="crumb">Health · Star Health</div>
+            <h4>Cataract surgery, pre-authorisation denied.</h4>
+            <div class="meta-row">
+              <span>DRAFT V.3</span>
+              <span>2,140 WORDS</span>
+              <span>READY TO SEND</span>
+            </div>
+            <div class="letter">
+              <div class="salutation">To · The Grievance Redressal Officer, Star Health and Allied Insurance Co. Ltd.</div>
+              <p>Sub: Formal grievance regarding wrongful denial of pre-authorisation, policy no. STAR-FHO-1182, claim ref. STAR-RJ-441923.</p>
+              <p>On 12 May 2026, your office issued a rejection of pre-authorisation for a medically necessary phacoemulsification procedure scheduled at Apollo Hospital, Bengaluru. The grounds cited — "elective procedure, non-emergent" — are not supported by either the policy schedule or the attending physician's clinical notes.</p>
+              <p>Under Clause 4.3 of the policy schedule, in-patient cataract surgery is expressly covered subject to a 24-month waiting period, which the insured has long since satisfied (policy commenced 14 March 2018). Further, the procedure was indicated by Dr. R. Menon (M.B.B.S, M.S. Ophthalmology) on the basis of progressive lenticular opacity with measurable acuity loss…</p>
+            </div>
+          </div>
+          <div class="preview-right">
+            <div class="panel-h">Panel review — this draft</div>
+            <div class="review">
+              <div class="av"></div>
+              <div>
+                <div class="nm">Dr. Ramya Menon</div>
+                <div class="ro">PANEL · OPHTHALMOLOGY · MS</div>
+                <div class="note">"Clinical indication is well-documented; phaco was medically necessary, not elective. I'd add the BCVA progression chart from page 3 of the OP notes."</div>
+                <div class="stamp">SIGNED · DAY 1</div>
+              </div>
+            </div>
+            <div class="review">
+              <div class="av"></div>
+              <div>
+                <div class="nm">Adv. Pranav Sharma</div>
+                <div class="ro">PANEL · INSURANCE LAW · 14 YRS</div>
+                <div class="note">"Cite Clause 4.3 directly. Add the IRDAI circular 2020/HLT/12 — that nails the 'elective vs medically necessary' definition for ombudsman review."</div>
+                <div class="stamp">REQUESTED EDITS</div>
+              </div>
+            </div>
+            <div class="review">
+              <div class="av"></div>
+              <div>
+                <div class="nm">Auto-checks</div>
+                <div class="ro">PLATFORM · CITATION &amp; CLAUSE</div>
+                <div class="note">All cited clauses verified against policy PDF. 4 missing references flagged for resolution before send.</div>
+                <div class="stamp">3 OF 4 RESOLVED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="features">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>III.</strong></div>
+      <div>
+        <h2>What's <em>in</em> the file.</h2>
+        <p class="deck">Six capabilities that move a grievance from an angry email into something insurers actually engage with.</p>
+      </div>
+    </div>
+    <div class="fgrid">
+      <div class="fcard">
+        <div class="findex"><span>i.</span><span>DRAFTING</span></div>
+        <h4>AI letter drafting</h4>
+        <p>Grievance letters structured in your insurer's required format, with clause-level citations to your policy and medical record.</p>
+      </div>
+      <div class="fcard">
+        <div class="findex"><span>ii.</span><span>MEDICAL</span></div>
+        <h4>Doctor on the file</h4>
+        <p>Empanelled physicians review every medical claim and add the clinical reasoning that turns a denial into a sustainable appeal.</p>
+      </div>
+      <div class="fcard">
+        <div class="findex"><span>iii.</span><span>LEGAL</span></div>
+        <h4>Advocate review</h4>
+        <p>Senior advocates review the legal language, citations, and Ombudsman strategy before any letter goes out.</p>
+      </div>
+      <div class="fcard">
+        <div class="findex"><span>iv.</span><span>VAULT</span></div>
+        <h4>Document vault</h4>
+        <p>Every policy, hospital record, email and insurer reply — indexed, searchable, exportable. One file per claim.</p>
+      </div>
+      <div class="fcard">
+        <div class="findex"><span>v.</span><span>CLOCK</span></div>
+        <h4>Deadline alerts</h4>
+        <p>Insurer 30-day window, IRDAI Ombudsman 90-day clock, conciliation calendars — never miss the next move.</p>
+      </div>
+      <div class="fcard">
+        <div class="findex"><span>vi.</span><span>ESCALATION</span></div>
+        <h4>Ombudsman packs</h4>
+        <p>One-tap submission packs for the IRDAI Ombudsman and Consumer Forums — formatted, paginated, indexed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="compare">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>IV.</strong></div>
+      <div>
+        <h2>The honest <em>comparison</em>.</h2>
+        <p class="deck">Three ways to fight a denial. We won't tell you to skip a lawyer when you need one — but for most policyholders, here's how the maths works.</p>
+      </div>
+    </div>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>DIY · alone</th>
+          <th>Hiring a lawyer</th>
+          <th class="us">AmicusClaims</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="feat">Time to first draft</td><td>3–10 days of research<span class="footmark">Templates, forum advice, trial &amp; error</span></td><td>5–14 days, scheduling permitting</td><td class="us"><strong>Same day</strong><span class="footmark">Guided intake → first draft</span></td></tr>
+        <tr><td class="feat">Typical cost</td><td>Free, but high effort</td><td>₹15,000 – ₹75,000+<span class="footmark">Hourly or fixed retainer</span></td><td class="us"><strong>From ₹0 · Free first draft</strong><span class="footmark">₹999 per full claim, no contingency</span></td></tr>
+        <tr><td class="feat">Medical review</td><td>Self-assessed</td><td>Usually outsourced when needed</td><td class="us"><strong>Empanelled physicians</strong></td></tr>
+        <tr><td class="feat">Legal review</td><td>Forums, templates, AI tools</td><td>Yes, what you paid for</td><td class="us"><strong>Advocate panel, every file</strong></td></tr>
+        <tr><td class="feat">Ombudsman prep</td><td>Manual</td><td>Yes — billable extra</td><td class="us"><strong>Included &amp; structured</strong></td></tr>
+        <tr><td class="feat">Audit trail</td><td>Email folder &amp; hope</td><td>Firm's internal system</td><td class="us"><strong>Per-claim file, exportable</strong></td></tr>
+        <tr><td class="feat">Outcome guarantees</td><td>None</td><td>None (and ethically can't promise)</td><td class="us"><strong>None — see disclosure</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="chapter" id="voices">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>V.</strong></div>
+      <div>
+        <h2>In their <em>own</em> words.</h2>
+        <p class="deck">Verified accounts from policyholders, brokers and a hospital TPA. Selected for what they say about process, not outcome.</p>
+      </div>
+    </div>
+    <div class="quotes">
+      <div class="pull">
+        <blockquote>I'd given up after the third rejection. They turned my mess of hospital bills into a 12-page letter the insurer actually engaged with.</blockquote>
+        <div class="by"><strong>Anita Iyer</strong> &nbsp;·&nbsp; Policyholder · Bengaluru</div>
+      </div>
+      <div class="pull small">
+        <blockquote>The medical review was the difference. A real cardiologist explained why the procedure was indicated.</blockquote>
+        <div class="by"><strong>Rohit Banerjee</strong> &nbsp;·&nbsp; Policyholder · Kolkata</div>
+      </div>
+      <div class="pull small">
+        <blockquote>As a broker, I route every disputed claim here. Faster than my retainer lawyer; the audit trail is genuinely useful at Ombudsman.</blockquote>
+        <div class="by"><strong>Priya Nair</strong> &nbsp;·&nbsp; Insurance broker · Kochi</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="pricing">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>VI.</strong></div>
+      <div>
+        <h2>Plain <em>pricing</em>.</h2>
+        <p class="deck">You pay for the work — drafting, expert review, escalation. We do not take a percentage of any settlement, and there are no hidden retainers.</p>
+      </div>
+    </div>
+    <div class="pricing-frame">
+      <div class="pricing-row head">
+        <div class="col">Plan</div>
+        <div class="col">Free draft</div>
+        <div class="col us">Full claim · most popular</div>
+        <div class="col">Brokers &amp; firms</div>
+      </div>
+      <div class="pricing-row">
+        <div class="col"><div class="planname">For</div></div>
+        <div class="col">Anyone with a denial</div>
+        <div class="col us">A claim you want handled properly</div>
+        <div class="col">Volume operators</div>
+      </div>
+      <div class="pricing-row">
+        <div class="col"><div class="planname">Price</div></div>
+        <div class="col"><div class="planprice">₹0</div></div>
+        <div class="col us"><div class="planprice">₹999 <small>/ claim</small></div></div>
+        <div class="col"><div class="planprice">Custom <small>/ month</small></div></div>
+      </div>
+      <div class="pricing-checks">
+        <div class="col">GUIDED INTAKE</div><div class="col yes">Yes</div><div class="col us yes">Yes</div><div class="col yes">Yes</div>
+        <div class="col">AI DRAFTED LETTER</div><div class="col yes">Yes</div><div class="col us yes">Yes</div><div class="col yes">Yes</div>
+        <div class="col">DOCTOR REVIEW</div><div class="col no">—</div><div class="col us yes">Yes</div><div class="col yes">Priority</div>
+        <div class="col">ADVOCATE REVIEW</div><div class="col no">—</div><div class="col us yes">Yes</div><div class="col yes">Priority</div>
+        <div class="col">DEADLINE TRACKING</div><div class="col no">—</div><div class="col us yes">Yes</div><div class="col yes">Yes</div>
+        <div class="col">OMBUDSMAN PACK</div><div class="col no">—</div><div class="col us yes">Yes</div><div class="col yes">Yes</div>
+        <div class="col">TEAM SEATS</div><div class="col no">—</div><div class="col us">1 reviewer</div><div class="col yes">Unlimited</div>
+      </div>
+      <div class="pricing-row">
+        <div class="col"></div>
+        <div class="col"><button class="planbtn">Start free</button></div>
+        <div class="col us"><button class="planbtn">Start your claim</button></div>
+        <div class="col"><button class="planbtn">Talk to us</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="faq">
+  <div class="wrap">
+    <div class="chapter-head">
+      <div class="chapter-num">Chapter<strong>VII.</strong></div>
+      <div>
+        <h2>The <em>questions</em> we hear most.</h2>
+        <p class="deck">Specific scenario? Write to <strong style="color:var(--accent-deep)">hello@amicusclaims.ai</strong> — we answer within one working day.</p>
+      </div>
+    </div>
+    <div class="faq-list">
+      <details open>
+        <summary><span class="qn">Q.01</span><span class="qt">Do you guarantee my claim will be approved?</span><span class="qi">+</span></summary>
+        <p>No — and you should be wary of anyone who does. Outcomes depend on policy terms, medical evidence and process. We promise structure: a well-drafted, expert-reviewed grievance, every deadline tracked, and a clear path to Ombudsman escalation when warranted.</p>
+      </details>
+      <details>
+        <summary><span class="qn">Q.02</span><span class="qt">Are the doctors and lawyers really involved, or is it just AI?</span><span class="qi">+</span></summary>
+        <p>Every Full Claim is reviewed by an empanelled physician for medical reasoning and an advocate for legal language before any letter is sent in your name. You see the reviewer's name and notes on your file.</p>
+      </details>
+      <details>
+        <summary><span class="qn">Q.03</span><span class="qt">Which insurers and claim types do you handle?</span><span class="qi">+</span></summary>
+        <p>Most Indian health insurers (Star, HDFC Ergo, Niva Bupa, ICICI Lombard, Care, and others), plus auto and life claim grievances. If your insurer isn't listed, our team confirms before you pay.</p>
+      </details>
+      <details>
+        <summary><span class="qn">Q.04</span><span class="qt">How is this different from a complaint on Bima Bharosa?</span><span class="qi">+</span></summary>
+        <p>Bima Bharosa is a regulator complaint channel. We help you build a strong case before you reach it — so by the time you escalate to IRDAI or the Ombudsman, your file is complete, cited and reviewed.</p>
+      </details>
+      <details>
+        <summary><span class="qn">Q.05</span><span class="qt">What if I've already sent a complaint and it was denied?</span><span class="qi">+</span></summary>
+        <p>That's where we're most useful. Share the rejection and any prior correspondence; we'll restructure the grievance and prepare the next escalation step.</p>
+      </details>
+      <details>
+        <summary><span class="qn">Q.06</span><span class="qt">Is my medical and financial information safe?</span><span class="qi">+</span></summary>
+        <p>Documents are encrypted at rest, accessible only to you and reviewers assigned to your file. We never sell data and you can delete your account at any time.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="endcta">
+  <div class="wrap">
+    <span class="kicker" style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-deep);display:flex;align-items:center;gap:14px;margin-bottom:28px"><span style="display:inline-block;width:32px;height:1px;background:var(--accent-deep)"></span>Ready when you are</span>
+    <h2>Bring us your <em>denial.</em><br />Leave with a <em>plan.</em></h2>
+    <div class="endrow">
+      <p>Five-minute intake. Free first draft. No card needed. See what a properly structured grievance looks like — for your case, today.</p>
+      <div style="display:flex;align-items:center;gap:14px"><button class="btn">Start your claim →</button><button class="btn ghost">Read a sample letter</button></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <div class="mastcenter" style="justify-content:flex-start;margin-bottom:18px"><span class="mark"></span>AmicusClaims</div>
+        <p class="colophon">An AI-powered insurance grievance platform built with doctors and lawyers — for policyholders, brokers and firms across India.</p>
+        <span style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">hello@amicusclaims.ai · Bengaluru, IN</span>
+      </div>
+      <div>
+        <h5>Product</h5>
+        <ul><li><a href="#">How it works</a></li><li><a href="#">Pricing</a></li><li><a href="#">For brokers</a></li><li><a href="#">Changelog</a></li></ul>
+      </div>
+      <div>
+        <h5>Resources</h5>
+        <ul><li><a href="#">IRDAI guide</a></li><li><a href="#">Ombudsman map</a></li><li><a href="#">Sample letters</a></li><li><a href="#">Editorial</a></li></ul>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <ul><li><a href="#">About</a></li><li><a href="#">Panel</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 AmicusClaims · Vol. 02 · Issue 47</span>
+      <span>Not a law firm · We help policyholders structure grievances · Outcomes are not promised</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

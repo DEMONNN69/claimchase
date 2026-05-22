@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AmicusClaims — UI Redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #0D3D1F; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #B8D9C1; border-radius: 99px; }
+
+    /* Screen fade-in */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .screen-enter { animation: fadeUp 0.25s ease forwards; }
+
+    /* Tweaks panel */
+    #tweaks-panel {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      background: #fff; border-radius: 16px; box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      border: 1px solid #DFF0E4; padding: 20px; width: 260px;
+      display: none; flex-direction: column; gap: 14px;
+    }
+    #tweaks-panel.visible { display: flex; }
+    .tweak-label { font-size: 11px; font-weight: 700; color: #527A5A; text-transform: uppercase; letter-spacing: 0.08em; }
+    .tweak-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<!-- DESIGN SYSTEM -->
+<script type="text/babel" src="DesignSystem.jsx"></script>
+<!-- SCREENS -->
+<script type="text/babel" src="LandingScreen.jsx"></script>
+<script type="text/babel" src="LoginScreen.jsx"></script>
+<script type="text/babel" src="DashboardScreen.jsx"></script>
+<script type="text/babel" src="GrievanceScreen.jsx"></script>
+<script type="text/babel" src="CasesScreen.jsx"></script>
+
+<!-- MAIN APP -->
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "primaryColor": "#00C853",
+  "brandDark": "#1F1F1F",
+  "borderRadius": "12",
+  "fontScale": "1",
+  "darkMode": false
+}/*EDITMODE-END*/;
+
+function App() {
+  const saved = (() => { try { return JSON.parse(localStorage.getItem('ac_screen') || 'null'); } catch { return null; } })();
+  const [screen, setScreen] = React.useState(saved || 'landing');
+  const [tweaks, setTweaks] = React.useState(() => {
+    try { return { ...TWEAK_DEFAULTS, ...JSON.parse(localStorage.getItem('ac_tweaks') || '{}') }; } catch { return TWEAK_DEFAULTS; }
+  });
+  const [tweakOpen, setTweakOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    localStorage.setItem('ac_screen', JSON.stringify(screen));
+  }, [screen]);
+
+  React.useEffect(() => {
+    localStorage.setItem('ac_tweaks', JSON.stringify(tweaks));
+    // apply tweaks to DS
+    if (window.DS) {
+      DS.colors.primary = tweaks.primaryColor;
+      DS.colors.brandDark = tweaks.brandDark;
+      DS.radius.md = tweaks.borderRadius + 'px';
+      DS.radius.lg = (parseInt(tweaks.borderRadius) + 4) + 'px';
+    }
+  }, [tweaks]);
+
+  // Listen for tweaks panel toggle
+  React.useEffect(() => {
+    window.addEventListener('message', e => {
+      if (e.data?.type === '__activate_edit_mode') setTweakOpen(true);
+      if (e.data?.type === '__deactivate_edit_mode') setTweakOpen(false);
+    });
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  }, []);
+
+  function setTweak(k, v) {
+    const next = { ...tweaks, [k]: v };
+    setTweaks(next);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: next }, '*');
+  }
+
+  const nav = s => setScreen(s);
+
+  // Screen router
+  const screens = {
+    landing: () => <LandingScreen navigate={nav} />,
+    login: () => <LoginScreen navigate={nav} />,
+    dashboard: () => <DashboardScreen navigate={nav} />,
+    grievance: () => <GrievanceScreen navigate={nav} />,
+    cases: () => <CasesScreen navigate={nav} />,
+  };
+
+  const ScreenComp = screens[screen] || screens.landing;
+
+  const screenLabels = [
+    { key: 'landing', label: '🏠 Landing' },
+    { key: 'login', label: '🔑 Login' },
+    { key: 'dashboard', label: '📊 Dashboard' },
+    { key: 'grievance', label: '📝 New Grievance' },
+    { key: 'cases', label: '📁 Cases' },
+  ];
+
+  return (
+    <div style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: tweaks.fontScale + 'rem' }}>
+      {/* SCREEN NAV — prototype navigator */}
+      <div style={{
+        position: 'fixed', top: 0, left: 0, right: 0, zIndex: 10000,
+        background: 'rgba(13,61,31,0.96)', backdropFilter: 'blur(10px)',
+        borderBottom: '1px solid rgba(0,200,83,0.2)',
+        padding: '8px 20px', display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto',
+      }}>
+        <span style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', letterSpacing: '0.1em', marginRight: '8px', whiteSpace: 'nowrap' }}>Screens →</span>
+        {screenLabels.map(s => (
+          <button key={s.key} onClick={() => nav(s.key)} style={{
+            padding: '5px 14px', borderRadius: '999px', border: 'none', cursor: 'pointer',
+            fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 600, fontSize: '12px',
+            whiteSpace: 'nowrap', transition: 'all 0.15s',
+            background: screen === s.key ? '#00C853' : 'rgba(255,255,255,0.07)',
+            color: screen === s.key ? '#0D3D1F' : 'rgba(255,255,255,0.6)',
+          }}>
+            {s.label}
+          </button>
+        ))}
+        <div style={{ flex: 1 }} />
+        <span style={{ fontSize: '11px', color: 'rgba(255,255,255,0.25)', whiteSpace: 'nowrap' }}>AmicusClaims UI Redesign</span>
+      </div>
+
+      {/* SCREEN CONTENT — offset for top nav bar */}
+      <div style={{ paddingTop: '38px' }} key={screen} className="screen-enter">
+        <ScreenComp />
+      </div>
+
+      {/* TWEAKS PANEL */}
+      <div id="tweaks-panel" className={tweakOpen ? 'visible' : ''} style={{ display: tweakOpen ? 'flex' : 'none' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", fontWeight: 800, fontSize: '14px', color: '#0A1A0F' }}>Tweaks</span>
+          <button onClick={() => setTweakOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#527A5A', fontSize: '16px' }}>×</button>
+        </div>
+
+        <div>
+          <div className="tweak-label" style={{ marginBottom: '8px' }}>Primary Color</div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {['#00C853','#10B981','#3B82F6','#8B5CF6','#F59E0B','#EF4444'].map(c => (
+              <div key={c} onClick={() => setTweak('primaryColor', c)} style={{
+                width: '28px', height: '28px', borderRadius: '50%', background: c, cursor: 'pointer',
+                border: tweaks.primaryColor === c ? '3px solid #0A1A0F' : '2px solid transparent',
+                transition: 'border 0.15s',
+              }} />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div className="tweak-label" style={{ marginBottom: '8px' }}>Brand Dark</div>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {['#0D3D1F','#1E3A5F','#312E81','#3D1F00','#1F1F1F'].map(c => (
+              <div key={c} onClick={() => setTweak('brandDark', c)} style={{
+                width: '28px', height: '28px', borderRadius: '50%', background: c, cursor: 'pointer',
+                border: tweaks.brandDark === c ? '3px solid #00C853' : '2px solid #DFF0E4',
+                transition: 'border 0.15s',
+              }} />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div className="tweak-label" style={{ marginBottom: '8px' }}>Corner Radius — {tweaks.borderRadius}px</div>
+          <input type="range" min="4" max="24" step="2" value={tweaks.borderRadius}
+            onChange={e => setTweak('borderRadius', e.target.value)}
+            style={{ width: '100%', accentColor: tweaks.primaryColor }} />
+        </div>
+
+        <div>
+          <div className="tweak-label" style={{ marginBottom: '8px' }}>Font Scale — {tweaks.fontScale}×</div>
+          <input type="range" min="0.85" max="1.2" step="0.05" value={tweaks.fontScale}
+            onChange={e => setTweak('fontScale', parseFloat(e.target.value))}
+            style={{ width: '100%', accentColor: tweaks.primaryColor }} />
+        </div>
+
+        <div>
+          <div className="tweak-label" style={{ marginBottom: '8px' }}>Current Screen</div>
+          <select value={screen} onChange={e => nav(e.target.value)} style={{
+            width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1.5px solid #DFF0E4',
+            fontFamily: "'Plus Jakarta Sans', sans-serif", fontSize: '13px', fontWeight: 600,
+            color: '#0A1A0F', background: '#fff', outline: 'none',
+          }}>
+            {screenLabels.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>

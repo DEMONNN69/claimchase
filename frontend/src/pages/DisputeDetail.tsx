@@ -174,10 +174,29 @@ export default function DisputeDetail() {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="p-6 max-w-6xl mx-auto space-y-6"
+      className="min-h-screen"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      {/* Mobile sticky header */}
+      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-4 py-3 sticky top-0 z-40">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/disputes')}
+            className="p-1.5 hover:bg-[#F4F4F5] rounded-lg transition-colors flex-shrink-0"
+          >
+            <ArrowLeft className="h-5 w-5 text-[#71717A]" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-base font-semibold text-[#09090B] truncate">
+              Dispute #{dispute.dispute_id || dispute.id}
+            </h1>
+          </div>
+          {dispute.status ? getStatusBadge(dispute.status) : null}
+        </div>
+      </div>
+
+      <div className="p-4 lg:p-6 max-w-6xl lg:mx-auto space-y-4 lg:space-y-6">
+      {/* Desktop header */}
+      <div className="hidden lg:flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Button
             variant="outline"
@@ -454,6 +473,7 @@ export default function DisputeDetail() {
             </CardContent>
           </Card>
         </div>
+      </div>
       </div>
     </motion.div>
   );

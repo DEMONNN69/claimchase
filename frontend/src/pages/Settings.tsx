@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -75,13 +76,11 @@ export default function Settings() {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden">
-      {/* Mobile Navbar - Only visible on mobile */}
-      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-4 py-3 mb-6 w-full">
-        <div className="flex items-center justify-between min-w-0">
-          <h1 className="text-lg font-semibold text-primary truncate">{t('common:app_name')}</h1>
-          <div className="text-sm text-muted-foreground truncate">
-            {t('common:navigation.settings')}
-          </div>
+      {/* Mobile Navbar */}
+      <div className="lg:hidden bg-white border-b border-[#E4E4E7] px-5 py-3 sticky top-0 z-40 mb-0">
+        <div className="flex items-center justify-between">
+          <BrandLogo size="sm" />
+          <span className="text-sm font-semibold text-[#71717A]">{t('common:navigation.settings')}</span>
         </div>
       </div>
 
