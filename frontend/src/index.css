@@ -59,16 +59,10 @@
     @apply border-border;
   }
 
-  html {
-    overflow-x: hidden;
-  }
-
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-family: 'Nunito', system-ui, sans-serif;
     letter-spacing: -0.005em;
-    overflow-x: hidden;
-    max-width: 100vw;
   }
 }
 

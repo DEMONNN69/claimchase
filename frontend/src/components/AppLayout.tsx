@@ -38,13 +38,13 @@ export function AppLayout() {
   const showNav = pagesWithNav.includes(location.pathname);
 
   return (
-    <div className="flex min-h-screen bg-background flex-col overflow-x-hidden w-full">
-      <div className="flex flex-1">
+    <div className="flex min-h-screen bg-background flex-col w-full">
+      <div className="flex flex-1 min-w-0">
         {/* Desktop Sidebar - only on pages with nav */}
         {showNav && <DesktopSidebar />}
 
         {/* Main Content */}
-        <div className={showNav ? "flex-1 md:max-w-none" : "w-full"}>
+        <div className={showNav ? "flex-1 min-w-0" : "w-full"}>
           {showNav ? (
             <div className="w-full max-w-4xl mx-auto min-h-screen bg-background relative">
               <div className="pb-20 md:pb-0">

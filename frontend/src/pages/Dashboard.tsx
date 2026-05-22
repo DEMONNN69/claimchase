@@ -195,7 +195,7 @@ export default function Dashboard() {
                 />
               </div>
             </div>
-            <div className="px-5 pb-5 lg:px-6 lg:pb-6 flex gap-2">
+            <div className="px-5 pb-5 lg:px-6 lg:pb-6 flex flex-wrap gap-2">
               <button
                 onClick={() => navigate(`/cases/${activeCase.id}`)}
                 className="flex-1 py-2.5 bg-[#3BAA73] hover:bg-[#2e9461] text-white text-sm font-bold rounded-[10px] tracking-tight transition-colors"

@@ -237,7 +237,7 @@ class Migration(migrations.Migration):
                 (
                     "file",
                     models.FileField(
-                        max_length=255,
+                        max_length=500,
                         upload_to="consumer_disputes/documents/",
                     ),
                 ),

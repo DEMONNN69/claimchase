@@ -53,7 +53,7 @@ export default function Landing() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="font-sans text-[#1a1a1a] bg-[#f9f9f7] antialiased overflow-x-hidden w-full">
+    <div className="font-sans text-[#1a1a1a] bg-[#f9f9f7] antialiased w-full">
 
       {/* ── DARK HERO SECTION ── */}
       <div className="bg-[#0b1f17] text-white/85 relative overflow-hidden">
