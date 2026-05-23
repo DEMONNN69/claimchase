@@ -5,6 +5,7 @@ import pathlib
 from django.db import migrations, models
 
 
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -27,60 +28,6 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 upload_to="company_logos/",
-            ),
-        ),
-        migrations.AlterField(
-            model_name="aiconfig",
-            name="draft_model",
-            field=models.CharField(
-                choices=[
-                    ("google/gemini-2.0-flash-001", "Google Â· Gemini 2.0 Flash"),
-                    ("google/gemini-2.0-flash-lite", "Google Â· Gemini 2.0 Flash Lite"),
-                    ("google/gemini-flash-1.5", "Google Â· Gemini 1.5 Flash"),
-                    ("google/gemini-pro-1.5", "Google Â· Gemini 1.5 Pro"),
-                    ("openai/gpt-4o-mini", "OpenAI Â· GPT-4o Mini"),
-                    ("openai/gpt-4o", "OpenAI Â· GPT-4o"),
-                    ("openai/gpt-4-turbo", "OpenAI Â· GPT-4 Turbo"),
-                    ("openai/o1-mini", "OpenAI Â· o1 Mini"),
-                    (
-                        "anthropic/claude-haiku-latest",
-                        "Anthropic Â· Claude Haiku Latest",
-                    ),
-                    ("anthropic/claude-sonnet-4.6", "Anthropic Â· Claude 4.6 Sonnet"),
-                    ("meta-llama/llama-3.1-8b-instruct", "Meta Â· Llama 3.1 8B"),
-                    ("meta-llama/llama-3.1-70b-instruct", "Meta Â· Llama 3.1 70B"),
-                    ("meta-llama/llama-3.3-70b-instruct", "Meta Â· Llama 3.3 70B"),
-                ],
-                default="google/gemini-2.0-flash-001",
-                help_text="Model used when user clicks 'Generate with AI' in the Drafter",
-                max_length=100,
-            ),
-        ),
-        migrations.AlterField(
-            model_name="aiconfig",
-            name="summary_model",
-            field=models.CharField(
-                choices=[
-                    ("google/gemini-2.0-flash-001", "Google Â· Gemini 2.0 Flash"),
-                    ("google/gemini-2.0-flash-lite", "Google Â· Gemini 2.0 Flash Lite"),
-                    ("google/gemini-flash-1.5", "Google Â· Gemini 1.5 Flash"),
-                    ("google/gemini-pro-1.5", "Google Â· Gemini 1.5 Pro"),
-                    ("openai/gpt-4o-mini", "OpenAI Â· GPT-4o Mini"),
-                    ("openai/gpt-4o", "OpenAI Â· GPT-4o"),
-                    ("openai/gpt-4-turbo", "OpenAI Â· GPT-4 Turbo"),
-                    ("openai/o1-mini", "OpenAI Â· o1 Mini"),
-                    (
-                        "anthropic/claude-haiku-latest",
-                        "Anthropic Â· Claude Haiku Latest",
-                    ),
-                    ("anthropic/claude-sonnet-4.6", "Anthropic Â· Claude 4.6 Sonnet"),
-                    ("meta-llama/llama-3.1-8b-instruct", "Meta Â· Llama 3.1 8B"),
-                    ("meta-llama/llama-3.1-70b-instruct", "Meta Â· Llama 3.1 70B"),
-                    ("meta-llama/llama-3.3-70b-instruct", "Meta Â· Llama 3.3 70B"),
-                ],
-                default="google/gemini-2.0-flash-001",
-                help_text="Model used for document summarization (runs automatically on every upload)",
-                max_length=100,
             ),
         ),
     ]
