@@ -754,7 +754,8 @@ class Document(models.Model):
     
     file = models.FileField(
         upload_to='claimchase/documents/',
-        help_text="File upload to R2"
+        help_text="File upload to R2",
+        max_length=500,
     )
     
     file_name = models.CharField(
