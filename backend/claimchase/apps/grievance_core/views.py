@@ -39,6 +39,7 @@ class InsuranceCompanyViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = InsuranceCompany.objects.filter(is_active=True)
     serializer_class = InsuranceCompanySerializer
     permission_classes = [AllowAny]  # Public access for company list
+    pagination_class = None
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ['name', 'category']
     ordering_fields = ['name', 'category', 'created_at']

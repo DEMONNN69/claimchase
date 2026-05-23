@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInsuranceCompanies, useInsuranceTypes } from "@/hooks/useApi";
 import { BrandLogo } from "@/components/BrandLogo";
+import { InsuranceCompanyLogo } from "@/components/InsuranceCompanyLogo";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "react-i18next";
@@ -54,10 +55,6 @@ export default function Onboarding() {
   const filteredCompanies = allCompanies.filter((company: InsuranceCompany) =>
     company.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
-
-  // Popular companies (first 6 or customize as needed)
-  const popularCompanies = filteredCompanies.slice(0, 6);
-  const otherCompanies = filteredCompanies.slice(6);
 
   const canProceed = 
     step === 1 ? profileData.first_name && profileData.last_name && profileData.phone.length > 4 :
@@ -274,65 +271,37 @@ export default function Onboarding() {
                   <div className="text-center py-12 text-muted-foreground">{t('step2.no_results')}</div>
                 ) : (
                   <div className="space-y-6 max-h-[450px] overflow-y-auto pr-2">
-                    {/* Popular Companies - Cards */}
-                    {popularCompanies.length > 0 && (
-                      <div>
-                        <h3 className="text-sm font-medium text-muted-foreground mb-3">{t('step2.popular')}</h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                          {popularCompanies.map((company: InsuranceCompany) => (
-                            <Card
-                              key={company.id}
-                              className={cn(
-                                "cursor-pointer transition-all hover:shadow-md",
-                                selectedCompanyId === company.id
-                                  ? "ring-2 ring-primary bg-primary/5"
-                                  : "hover:border-primary/50"
+                    <div>
+                      <h3 className="text-sm font-medium text-muted-foreground mb-3">{t('step2.all')}</h3>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {filteredCompanies.map((company: InsuranceCompany) => (
+                          <Card
+                            key={company.id}
+                            className={cn(
+                              "cursor-pointer transition-all hover:shadow-md",
+                              selectedCompanyId === company.id
+                                ? "ring-2 ring-primary bg-primary/5"
+                                : "hover:border-primary/50"
+                            )}
+                            onClick={() => setSelectedCompanyId(company.id)}
+                          >
+                            <CardContent className="p-4 flex flex-col items-center text-center gap-2">
+                              <InsuranceCompanyLogo
+                                name={company.name}
+                                logoUrl={company.logo_url}
+                                className="h-12 w-12 rounded-xl border border-border p-1"
+                              />
+                              <p className="font-medium text-sm leading-tight">{company.name}</p>
+                              {selectedCompanyId === company.id && (
+                                <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                                  <Check className="h-3 w-3 text-white" />
+                                </div>
                               )}
-                              onClick={() => setSelectedCompanyId(company.id)}
-                            >
-                              <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                                <p className="font-medium text-sm">{company.name}</p>
-                                {selectedCompanyId === company.id && (
-                                  <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                                    <Check className="h-3 w-3 text-white" />
-                                  </div>
-                                )}
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
+                            </CardContent>
+                          </Card>
+                        ))}
                       </div>
-                    )}
-
-                    {/* Other Companies - List */}
-                    {otherCompanies.length > 0 && (
-                      <div>
-                        <h3 className="text-sm font-medium text-muted-foreground mb-3">{t('step2.all')}</h3>
-                        <div className="space-y-2">
-                          {otherCompanies.map((company: InsuranceCompany) => (
-                            <div
-                              key={company.id}
-                              className={cn(
-                                "p-3 rounded-lg border cursor-pointer transition-all hover:border-primary/50",
-                                selectedCompanyId === company.id
-                                  ? "border-primary bg-primary/5"
-                                  : "border-bordee"
-                              )}
-                              onClick={() => setSelectedCompanyId(company.id)}
-                            >
-                              <div className="flex items-center justify-between">
-                                <p className="font-medium text-sm">{company.name}</p>
-                                {selectedCompanyId === company.id && (
-                                  <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-                                    <Check className="h-3 w-3 text-white" />
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 )}
               </div>

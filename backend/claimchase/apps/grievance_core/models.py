@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 from datetime import timedelta
 from claimchase.apps.users.models import CustomUser
+from .storages import company_logo_storage
 
 
 class InsuranceCompany(models.Model):
@@ -32,6 +33,14 @@ class InsuranceCompany(models.Model):
     
     # Additional Info
     website = models.URLField(blank=True)
+    # Optional company logo stored in MEDIA_ROOT/company_logos/
+    logo = models.ImageField(
+        storage=company_logo_storage,
+        upload_to='company_logos/',
+        blank=True,
+        null=True,
+        help_text='Company logo'
+    )
     correspondence_address = models.TextField(blank=True)
     is_active = models.BooleanField(default=True)
     

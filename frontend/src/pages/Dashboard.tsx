@@ -7,6 +7,7 @@ import { useInsuranceCompanies, useInsuranceTypes, useCases } from "@/hooks/useA
 import { useTranslation } from 'react-i18next';
 import { NotificationBell } from "@/components/NotificationBell";
 import { DashboardSkeleton } from "@/components/LoadingSkeletons";
+import { InsuranceCompanyLogo } from "@/components/InsuranceCompanyLogo";
 import {
   Dialog,
   DialogContent,
@@ -63,8 +64,6 @@ export default function Dashboard() {
   const currentCompany = user?.insurance_company && typeof user.insurance_company === 'object'
     ? user.insurance_company
     : allCompanies.find(c => c.id === selectedCompanyId);
-  const popularCompanies = allCompanies.slice(0, 6);
-  const otherCompanies = allCompanies.slice(6);
 
   const activeCase = cases.length > 0 ? cases[0] : null;
   const caseStats = {
@@ -169,7 +168,7 @@ export default function Dashboard() {
                 </div>
                 {activeCase.claim_amount && (
                   <div className="text-right flex-shrink-0">
-                    <div className="text-xl font-semibold text-[#3BAA73] tracking-tight">₹{parseInt(activeCase.claim_amount).toLocaleString('en-IN')}</div>
+                    <div className="text-xl font-semibold text-[#3BAA73] tracking-tight">₹{Number(activeCase.claim_amount).toLocaleString('en-IN')}</div>
                     <div className="text-[11px] text-white/40">claim amount</div>
                   </div>
                 )}
@@ -252,7 +251,14 @@ export default function Dashboard() {
           <div className="bg-white border border-[#E4E4E7] rounded-2xl p-4 shadow-[0_1px_4px_rgba(0,0,0,0.04)]">
             <p className="text-[11px] font-bold text-[#71717A] uppercase tracking-widest mb-2">{t('dashboard:insurance_company')}</p>
             <div className="flex items-start justify-between gap-3">
-              <p className="font-semibold text-[#09090B] text-sm">{currentCompany?.name || t('dashboard:not_selected')}</p>
+              <div className="flex items-center gap-3 min-w-0">
+                <InsuranceCompanyLogo
+                  name={currentCompany?.name || "Company"}
+                  logoUrl={currentCompany?.logo_url}
+                  className="h-10 w-10 rounded-xl border border-[#E4E4E7] p-1.5 flex-shrink-0"
+                />
+                <p className="font-semibold text-[#09090B] text-sm leading-tight truncate">{currentCompany?.name || t('dashboard:not_selected')}</p>
+              </div>
               <button onClick={() => handleEditClick("company")} className="p-1.5 hover:bg-[#F4F4F5] rounded-lg transition-colors flex-shrink-0">
                 <Edit2 className="h-3.5 w-3.5 text-[#71717A]" />
               </button>
@@ -317,39 +323,30 @@ export default function Dashboard() {
           {editType === "company" ? (
             <div className="space-y-4">
               <p className="text-sm text-[#71717A]">Currently: <span className="text-[#3BAA73] font-semibold">{currentCompany?.name || "None"}</span></p>
-              <div className="grid grid-cols-2 gap-2">
-                {popularCompanies.map((company: any) => (
+              <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+                {allCompanies.map((company: any) => (
                   <button
                     key={company.id}
                     onClick={() => setSelectedCompanyId(company.id)}
                     className={cn(
-                      "p-3 rounded-xl border text-sm text-left transition-all",
+                      "w-full p-3 rounded-xl border text-sm text-left transition-all flex items-center gap-3",
                       selectedCompanyId === company.id
                         ? "border-[#3BAA73] bg-[#E8F1EB]"
                         : "border-[#E4E4E7] hover:border-[#C8DDD0]"
                     )}
                   >
-                    <p className="font-semibold text-xs text-[#09090B]">{company.name}</p>
-                    {selectedCompanyId === company.id && <CheckCircle className="h-4 w-4 mt-1.5 text-[#3BAA73]" />}
+                    <InsuranceCompanyLogo
+                      name={company.name}
+                      logoUrl={company.logo_url}
+                      className="h-10 w-10 rounded-lg border border-[#E4E4E7] p-1 flex-shrink-0"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm text-[#09090B] leading-tight truncate">{company.name}</p>
+                    </div>
+                    {selectedCompanyId === company.id && <CheckCircle className="h-4 w-4 text-[#3BAA73] flex-shrink-0" />}
                   </button>
                 ))}
               </div>
-              {otherCompanies.length > 0 && (
-                <div className="space-y-1.5 max-h-48 overflow-y-auto">
-                  {otherCompanies.map((company: any) => (
-                    <button
-                      key={company.id}
-                      onClick={() => setSelectedCompanyId(company.id)}
-                      className={cn(
-                        "w-full p-2.5 rounded-lg border text-sm text-left transition-all",
-                        selectedCompanyId === company.id ? "border-[#3BAA73] bg-[#E8F1EB]" : "border-[#E4E4E7] hover:border-[#C8DDD0]"
-                      )}
-                    >
-                      <p className="font-semibold text-sm text-[#09090B]">{company.name}</p>
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
           ) : (
             <div className="space-y-1.5 max-h-72 overflow-y-auto">

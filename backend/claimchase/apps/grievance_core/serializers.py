@@ -11,6 +11,7 @@ class InsuranceCompanySerializer(serializers.ModelSerializer):
     """Serializer for Insurance Company model."""
     
     category_display = serializers.CharField(source='get_category_display', read_only=True)
+    logo_url = serializers.SerializerMethodField()
     
     class Meta:
         model = InsuranceCompany
@@ -19,6 +20,7 @@ class InsuranceCompanySerializer(serializers.ModelSerializer):
             'name',
             'category',
             'category_display',
+            'logo_url',
             'grievance_email',
             'additional_emails',
             'grievance_helpline',
@@ -28,6 +30,18 @@ class InsuranceCompanySerializer(serializers.ModelSerializer):
             'is_active',
         )
         read_only_fields = ('id',)
+
+    def get_logo_url(self, obj):
+        request = self.context.get('request')
+        if getattr(obj, 'logo', None):
+            try:
+                url = obj.logo.url
+            except Exception:
+                return None
+            if request:
+                return request.build_absolute_uri(url)
+            return url
+        return None
 
 
 class UserBriefSerializer(serializers.ModelSerializer):

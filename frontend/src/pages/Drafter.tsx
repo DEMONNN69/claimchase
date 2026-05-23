@@ -9,6 +9,7 @@ import { ArrowLeft, Copy, Check, Building2, FileText, Send, Sparkles, Loader2 } 
 import { toast } from "sonner";
 import { useCreateCase, useInsuranceCompanies } from "@/hooks/useApi";
 import { BrandLogo } from "@/components/BrandLogo";
+import { InsuranceCompanyLogo } from "@/components/InsuranceCompanyLogo";
 import { caseAPI } from "@/services/cases";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -372,8 +373,15 @@ export default function Drafter() {
                                 setCompanySearchOpen(false);
                               }}
                             >
-                              <div className="flex items-center justify-between w-full">
-                                <span className="truncate">{company.name}</span>
+                              <div className="flex items-center justify-between w-full gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <InsuranceCompanyLogo
+                                    name={company.name}
+                                    logoUrl={company.logo_url}
+                                    className="h-8 w-8 rounded-md border border-border p-1 flex-shrink-0"
+                                  />
+                                  <span className="truncate">{company.name}</span>
+                                </div>
                                 <Badge variant="outline" className={getCategoryBadgeColor(company.category)}>
                                   {company.category_display}
                                 </Badge>

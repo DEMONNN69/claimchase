@@ -28,6 +28,7 @@ export interface InsuranceCompany {
   grievance_helpline: string;
   gro_email: string;
   website: string;
+  logo_url?: string | null;
   correspondence_address: string;
   is_active: boolean;
 }
@@ -57,6 +58,7 @@ export interface CaseList {
   status: string;
   priority: string;
   subject: string;
+  claim_amount?: string | number;
   insurance_company?: number;
   insurance_company_data?: InsuranceCompany;
   insurance_company_name: string;

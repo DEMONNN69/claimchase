@@ -4,6 +4,11 @@ Run: python manage.py seed_insurance_companies
 """
 
 from django.core.management.base import BaseCommand
+from django.core.files import File
+from django.conf import settings
+import os
+from django.utils.text import slugify
+
 from claimchase.apps.grievance_core.models import InsuranceCompany
 
 
@@ -23,6 +28,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-223-4696',
                 'gro_email': '',
                 'website': 'https://licindia.in/grievances',
+                'logo_filename': 'lic_life.png',
             },
             {
                 'name': 'HDFC Life Insurance Company Limited',
@@ -32,6 +38,8 @@ class Command(BaseCommand):
                 'grievance_helpline': '022-68446530 (Mon-Sat, 10 AM-7 PM); Toll Free: 1860-267-9999',
                 'gro_email': 'gro@hdfclife.com',
                 'website': 'https://www.hdfclife.com/customer-service/grievance-redressal',
+                'logo_filename': 'hdfc_life.png',
+
             },
             {
                 'name': 'ICICI Prudential Life Insurance Company Limited',
@@ -41,6 +49,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1860-500-5555; +91 98201 98201 (Mon-Sat, 10 AM-7 PM)',
                 'gro_email': 'gro@iciciprulife.com',
                 'website': 'https://www.iciciprulife.com/services/grievance-redressal.html',
+                'logo_filename': 'icici_life.png',
             },
             {
                 'name': 'SBI Life Insurance Company Limited',
@@ -50,6 +59,8 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-267-9090',
                 'gro_email': 'gro@sbilife.co.in',
                 'website': 'https://www.sbilife.co.in/en/grievances',
+                'logo_filename': 'sbi_life.png',
+
             },
             {
                 'name': 'Aditya Birla Sun Life Insurance Company Limited',
@@ -59,6 +70,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-270-7000',
                 'gro_email': 'gro@adityabirlacapital.com',
                 'website': 'https://lifeinsurance.adityabirlacapital.com/grievance-redressal/',
+                
             },
             {
                 'name': 'Bajaj Allianz Life Insurance Company Limited',
@@ -68,6 +80,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-233-7272 (7 days, 9 AM-7 PM); Customer Care: 1800-209-7272',
                 'gro_email': 'gro@bajajallianz.co.in',
                 'website': 'https://www.bajajallianzlife.com',
+                'logo_filename': 'bajaj_life.png',
             },
             {
                 'name': 'Kotak Mahindra Life Insurance Company Limited',
@@ -86,6 +99,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '+91-8655452390 (Mon-Fri, 10 AM-7 PM)',
                 'gro_email': 'GRO@tataaia.com',
                 'website': 'https://www.tataaia.com/customer-service/grievance-redressal.html',
+                'logo_filename': 'tata_aia_life.png',
             },
             
             # HEALTH INSURANCE COMPANIES
@@ -97,6 +111,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-425-2255; 044-6900-6900; Senior Citizens: 044-6900-7500',
                 'gro_email': 'gro@starhealth.in',
                 'website': 'https://www.starhealth.in/grievance-redressal/',
+                'logo_filename': 'star_health.png',
             },
             {
                 'name': 'Niva Bupa Health Insurance Company Limited',
@@ -145,6 +160,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-267-7444 (Mon-Sat, 9 AM-6 PM); Senior Citizens: 022-6158-2026',
                 'gro_email': 'gro@hdfcergo.com',
                 'website': 'https://www.hdfcergo.com/customer-voice/grievances',
+                'logo_filename': 'hdfc_ergo.png',
             },
             {
                 'name': 'Bajaj Allianz General Insurance Company Limited',
@@ -181,6 +197,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '022-4890-3009; 1800-209-5522; Senior Citizens: 022-3383-4185',
                 'gro_email': 'rgicl.headgrievances@relianceada.com',
                 'website': 'https://www.reliancegeneral.co.in',
+                'logo_filename': 'reliance_general.png',
             },
             {
                 'name': 'SBI General Insurance Company Limited',
@@ -190,6 +207,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '1800-266-9400',
                 'gro_email': 'gro@sbigeneral.in',
                 'website': 'https://www.sbigeneral.in/grievance-redressal',
+                'logo_filename': 'sbi_general.png',
             },
             {
                 'name': 'Tata AIG General Insurance Company Limited',
@@ -199,6 +217,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '',
                 'gro_email': 'gro@tataaig.com',
                 'website': 'https://www.tataaig.com/grievance-redressal-policy',
+                'logo_filename': 'tata_aig.png',
             },
             {
                 'name': 'Kotak Mahindra General Insurance Company Limited',
@@ -227,6 +246,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '',
                 'gro_email': 'gro@acko.com',
                 'website': '',
+                'logo_filename': 'acko-general-insurance-limited.png',
             },
         ]
 
@@ -375,6 +395,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '',
                 'gro_email': 'gro.life@acko.com',
                 'website': '',
+                'logo_filename': 'acko-general-insurance-limited.png',
             },
             {
                 'name': 'Go Digit Life Insurance Ltd.',
@@ -395,6 +416,7 @@ class Command(BaseCommand):
                 'grievance_helpline': '',
                 'gro_email': 'gro.healthinsurance@adityabirlacapital.com',
                 'website': '',
+                'logo_filename': 'birla_health.png',
             },
             {
                 'name': 'Care Health Insurance Co. Ltd',
@@ -487,6 +509,10 @@ class Command(BaseCommand):
                 'website': '',
             },
         ])
+        # Ensure every entry has a `logo_filename` key (defaults to slugified name)
+        for entry in insurance_data:
+            if not entry.get('logo_filename'):
+                entry['logo_filename'] = f"{slugify(entry.get('name','company'))}.png"
         
         created_count = 0
         updated_count = 0
@@ -512,6 +538,23 @@ class Command(BaseCommand):
             else:
                 updated_count += 1
                 self.stdout.write(self.style.WARNING(f'↻ Updated: {company.name}'))
+
+            # Attach logo if a `logo_filename` is provided in the seed data
+            try:
+                logo_filename = data.get('logo_filename')
+                if logo_filename:
+                    logo_dir = os.path.join(settings.MEDIA_ROOT, 'company_logos')
+                    logo_path = os.path.join(logo_dir, logo_filename)
+                    if os.path.exists(logo_path):
+                        # Only save if logo field is empty to avoid overwriting
+                        if not getattr(company, 'logo'):
+                            with open(logo_path, 'rb') as f:
+                                company.logo.save(logo_filename, File(f), save=True)
+                            self.stdout.write(self.style.SUCCESS(f'★ Attached logo ({logo_filename}) to {company.name}'))
+                    else:
+                        self.stdout.write(self.style.WARNING(f'Logo file not found: {logo_path}'))
+            except Exception as exc:
+                self.stdout.write(self.style.ERROR(f'Error attaching logo for {company.name}: {exc}'))
         
         self.stdout.write(self.style.SUCCESS(f'\n✅ Seeding complete!'))
         self.stdout.write(f'   Created: {created_count}')

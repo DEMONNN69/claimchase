@@ -16,6 +16,7 @@ class InsuranceCompanyAdmin(ModelAdmin):
     list_display = (
         'name',
         'display_category',
+        'logo_preview',
         'grievance_email',
         'grievance_helpline',
         'display_status',
@@ -38,7 +39,7 @@ class InsuranceCompanyAdmin(ModelAdmin):
             'classes': ['tab'],
         }),
         ('🌐 Additional Info', {
-            'fields': ('website', 'correspondence_address'),
+            'fields': ('website', 'logo', 'correspondence_address'),
             'classes': ['tab'],
         }),
         ('⏰ Timestamps', {
@@ -61,6 +62,12 @@ class InsuranceCompanyAdmin(ModelAdmin):
     })
     def display_status(self, obj):
         return obj.is_active
+
+    def logo_preview(self, obj):
+        if getattr(obj, 'logo', None):
+            return format_html('<img src="{}" style="max-height:40px;"/>', obj.logo.url)
+        return '-'
+    logo_preview.short_description = 'Logo'
 
 
 @admin.register(Case)
