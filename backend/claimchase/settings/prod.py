@@ -28,6 +28,7 @@ ALLOWED_HOSTS = config(
 
 # Security settings (SSL handled by Railway/Render proxy)
 SECURE_SSL_REDIRECT = False  # Railway handles SSL
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_BROWSER_XSS_FILTER = True
