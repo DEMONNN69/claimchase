@@ -39,6 +39,7 @@ class InsuranceCompany(models.Model):
         upload_to='company_logos/',
         blank=True,
         null=True,
+        max_length=500,
         help_text='Company logo'
     )
     correspondence_address = models.TextField(blank=True)

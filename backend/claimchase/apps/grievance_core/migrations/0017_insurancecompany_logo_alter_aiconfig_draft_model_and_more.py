@@ -13,7 +13,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='insurancecompany',
             name='logo',
-            field=models.ImageField(blank=True, help_text='Company logo', null=True, upload_to='company_logos/'),
+            field=models.ImageField(blank=True, help_text='Company logo', max_length=500, null=True, upload_to='company_logos/'),
         ),
         migrations.AlterField(
             model_name='aiconfig',
